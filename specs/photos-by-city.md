@@ -1,6 +1,6 @@
 # Photos by city
 
-Status: ready
+Status: building
 Issue: https://github.com/waypoints-pwa/waypoints/issues/102
 Builds after: none
 
