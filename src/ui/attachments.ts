@@ -4,6 +4,7 @@ import type { AttachedTo } from '../db/attachments'
 import { db } from '../db/db'
 import { ATTACHABLE_TABLES, type AttachableTable, type Attachment, type AttachmentKind, type StoredFile } from '../db/types'
 import { bookingLegs, legNoun, route } from '../domain/bookings'
+import { type TripCity, tripCities } from '../domain/places'
 import { toDay } from '../domain/time'
 import { m } from '../i18n'
 import { SEGMENT } from './items/save'
@@ -90,13 +91,29 @@ export function attachableItems(t: TripData): Map<string, ItemRef> {
   ])
 }
 
-/** `table:id` of what it belongs to, or '' for the whole trip. */
-export const targetOf = (a: { itemTable?: string; itemId?: string }) => (a.itemTable && a.itemId ? `${a.itemTable}:${a.itemId}` : '')
+/** `table:id` of what it belongs to, `city:<name>` for a city, or '' for the whole trip. */
+export const targetOf = (a: { itemTable?: string; itemId?: string; city?: string }) =>
+  a.itemTable && a.itemId ? `${a.itemTable}:${a.itemId}` : a.city ? `city:${a.city}` : ''
 
 export function parseTarget(target: string): AttachedTo {
-  const [table, id] = target.split(':')
+  const at = target.indexOf(':')
+  const table = at < 0 ? target : target.slice(0, at)
+  const id = at < 0 ? '' : target.slice(at + 1)
+  if (table === 'city') return id ? { city: id } : {}
   return (ATTACHABLE_TABLES as readonly string[]).includes(table) && id ? { itemTable: table as AttachableTable, itemId: id } : {}
 }
+
+/** The city a photo belongs to (trimmed), when it belongs to no item. */
+export const cityOf = (a: { itemTable?: string; itemId?: string; city?: string }): string | undefined =>
+  a.itemTable || a.itemId ? undefined : a.city?.trim() || undefined
+
+/** The trip's own cities: those of its stays, activities and places, in the order they come up. */
+export const tripCityList = (t: TripData): TripCity[] =>
+  tripCities([
+    ...t.stays.map((r) => ({ city: r.city, day: r.checkInDate })),
+    ...t.activities.map((r) => ({ city: r.city, day: r.date })),
+    ...t.places.map((r) => ({ city: r.city })),
+  ])
 
 /** The booking a journey is on, when other journeys in the trip are on it too. */
 export function bookingOf(t: TripData, journeyId: string | undefined, items = attachableItems(t)): Booking | undefined {

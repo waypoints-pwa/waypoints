@@ -1,12 +1,14 @@
 import type { AttachableTable } from '../db/types'
 import { m } from '../i18n'
+import { fold, type TripCity } from '../domain/places'
 import type { ItemRef } from './attachments'
 
 /** What a file belongs to: the whole trip, or one kind of item. */
-export type FileGroup = 'trip' | AttachableTable
+export type FileGroup = 'trip' | 'cities' | AttachableTable
 
 export const FILE_GROUPS: { key: FileGroup; label: string }[] = [
   { key: 'trip', label: m.files.groups.trip },
+  { key: 'cities', label: m.files.groups.cities },
   { key: 'stays', label: m.files.groups.stays },
   { key: 'transports', label: m.files.groups.transports },
   { key: 'activities', label: m.files.groups.activities },
@@ -51,21 +53,28 @@ const compare = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
  * Splits files into kinds (FILE_GROUPS order, empty ones left out), and each kind into one section per
  * item. Sections go by the item's day (none last), then title; files keep their input order.
  */
-export function sectionFiles<T>(list: T[], ownerOf: (x: T) => ItemRef | undefined): KindSections<T>[] {
+export function sectionFiles<T>(
+  list: T[],
+  ownerOf: (x: T) => ItemRef | undefined,
+  cityOf?: (x: T) => TripCity | undefined,
+): KindSections<T>[] {
   const sections = new Map<string, FileSection<T> & { group: FileGroup; day?: string }>()
   for (const x of list) {
     const owner = ownerOf(x)
-    const group: FileGroup = owner?.table ?? 'trip'
-    const key = !owner ? 'trip' : owner.booking ? `booking:${owner.id}` : `${owner.table}:${owner.id}`
+    const city = owner ? undefined : cityOf?.(x)
+    const group: FileGroup = owner?.table ?? (city ? 'cities' : 'trip')
+    const key = city ? `city:${fold(city.name)}` : !owner ? 'trip' : owner.booking ? `booking:${owner.id}` : `${owner.table}:${owner.id}`
     let section = sections.get(key)
     if (!section) {
       section = {
         key,
         group,
-        day: owner?.day,
-        title: owner ? owner.title : m.files.groups.trip,
-        emoji: owner?.emoji,
-        seeAll: !owner
+        day: city ? city.day : owner?.day,
+        title: city ? city.name : owner ? owner.title : m.files.groups.trip,
+        emoji: city ? '🏙️' : owner?.emoji,
+        seeAll: city
+          ? ['photos', 'city', encodeURIComponent(city.name)]
+          : !owner
           ? ['photos', 'trip']
           : owner.booking
             ? ['photos', 'booking', owner.id]

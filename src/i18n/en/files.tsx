@@ -3,6 +3,7 @@ import { plural } from '../plural'
 export const files = {
   groups: {
     trip: 'Whole trip',
+    cities: 'Cities',
     stays: 'Stays',
     transports: 'Journeys',
     activities: 'Activities',
