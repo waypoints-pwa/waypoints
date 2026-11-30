@@ -30,13 +30,15 @@ export interface AttachedTo {
   itemId?: string
   /** For a journey: also for the other journeys on its booking. */
   wholeBooking?: boolean
+  /** For a photo: one of the trip's cities, instead of an item. */
+  city?: string
 }
 
-/** Where an attachment goes, as its record's fields: all three, so a move clears what no longer applies. */
+/** Where an attachment goes, as its record's fields: all four, so a move clears what no longer applies. */
 const placed = (to: AttachedTo | undefined) =>
   to?.itemTable && to.itemId
-    ? { itemTable: to.itemTable, itemId: to.itemId, wholeBooking: (to.itemTable === 'transports' && to.wholeBooking) || undefined }
-    : { itemTable: undefined, itemId: undefined, wholeBooking: undefined }
+    ? { itemTable: to.itemTable, itemId: to.itemId, wholeBooking: (to.itemTable === 'transports' && to.wholeBooking) || undefined, city: undefined }
+    : { itemTable: undefined, itemId: undefined, wholeBooking: undefined, city: to?.city?.trim() || undefined }
 
 /** The outbox entry an attachment needs: none if it stays on this phone. */
 const outboxFor = (a: Attachment): OutboxEntry[] => (a.private ? [] : [{ table: 'attachments', id: a.id, tripId: a.tripId }])
