@@ -5,9 +5,10 @@ import { m } from '../../i18n'
 import { deleteAttachment, keepOnlyHere, shareAttachment, updateAttachment } from '../../db/attachments'
 import { db } from '../../db/db'
 import type { Attachment } from '../../db/types'
+import { fold } from '../../domain/places'
 import { openFile, shareFile } from '../../lib/shareSheet'
 import { fetchFull, retryUpload } from '../../sync/files'
-import { attachableItems, isPhoto, ownerFinder, parseTarget, photoTime, stateFinder, stateText, targetBooking, targetOf, tripPhotos, useObjectUrl } from '../attachments'
+import { attachableItems, cityOf, isPhoto, ownerFinder, parseTarget, photoTime, stateFinder, stateText, targetBooking, targetOf, tripCityList, tripPhotos, useObjectUrl } from '../attachments'
 import { BelongsToField, WholeBookingField } from '../components/Attachments'
 import { DetailHead, Notice } from '../components/bits'
 import { NotesField, TextField } from '../components/fields'
@@ -249,7 +250,9 @@ function AttachmentForm({ a }: { a: Attachment }) {
   const [name, setName] = useState(a.name)
   const [caption, setCaption] = useState(a.caption ?? '')
   // An item deleted since shows as the whole trip; a journey deleted since, as the rest of its booking.
-  const [target, setTarget] = useState(items.has(targetOf(a)) ? targetOf(a) : owner ? targetOf({ itemTable: owner.table, itemId: owner.id }) : '')
+  const city = cityOf(a)
+  const tripCity = city ? tripCityList(t).find((c) => fold(c.name) === fold(city)) : undefined
+  const [target, setTarget] = useState(city ? `city:${tripCity?.name ?? city}` : items.has(targetOf(a)) ? targetOf(a) : owner ? targetOf({ itemTable: owner.table, itemId: owner.id }) : '')
   const [wholeBooking, setWholeBooking] = useState(Boolean(a.wholeBooking))
   const booking = targetBooking(t, target)
   const [busy, setBusy] = useState(false)
@@ -274,7 +277,7 @@ function AttachmentForm({ a }: { a: Attachment }) {
     <ItemForm title={m.files.editTitle[what(a)]} error={error} busy={busy} onSubmit={() => void onSubmit()}>
       {!isPhoto(a) && <TextField label={m.common.name} value={name} onChange={setName} maxLength={200} />}
       <NotesField label={m.files.caption} value={caption} onChange={setCaption} />
-      <BelongsToField value={target} onChange={setTarget} />
+      <BelongsToField value={target} onChange={setTarget} cities={isPhoto(a)} />
       <WholeBookingField target={target} booking={booking} kind={a.kind} value={wholeBooking} onChange={setWholeBooking} />
     </ItemForm>
   )

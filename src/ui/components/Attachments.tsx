@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { m } from '../../i18n'
 import { addAttachments, deleteAttachments, type AttachedTo } from '../../db/attachments'
 import type { AttachableTable, Attachment, AttachmentKind, StoredFile } from '../../db/types'
+import { fold } from '../../domain/places'
 import { FileProblem, prepareDocument, preparePhoto } from '../../lib/files'
 import {
   attachableItems,
@@ -19,6 +20,7 @@ import {
   stateText,
   targetBooking,
   targetOf,
+  tripCityList,
   useObjectUrl,
   useTripFiles,
   wholeByDefault,
@@ -227,13 +229,26 @@ export function AttachmentList({ attachments, showItems }: { attachments: Attach
 }
 
 /** What a photo or document belongs to: the whole trip, or one of its items. */
-export function BelongsToField({ value, onChange }: { value: string; onChange: (target: string) => void }) {
+export function BelongsToField({ value, onChange, cities = false }: { value: string; onChange: (target: string) => void; cities?: boolean }) {
   const t = useTrip()
   const items = [...attachableItems(t).values()]
+  const cityNames = cities ? tripCityList(t).map((c) => c.name) : []
+  // A city no longer in the trip stays on offer while it's the one picked.
+  const current = value.startsWith('city:') ? value.slice(5) : ''
+  if (cities && current && !cityNames.some((n) => fold(n) === fold(current))) cityNames.push(current)
   return (
     <Field label={m.files.belongsTo}>
       <select className="input" value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{t.trip.emoji ?? '🧳'} {m.files.wholeTrip}</option>
+        {cityNames.length > 0 && (
+          <optgroup label={m.files.groups.cities}>
+            {cityNames.map((name) => (
+              <option key={name} value={'city:' + name}>
+                🏙️ {name}
+              </option>
+            ))}
+          </optgroup>
+        )}
         {(Object.entries(ITEM_GROUPS) as [AttachableTable, string][]).map(([table, label]) => {
           const list = items.filter((i) => i.table === table).sort((a, b) => (a.day ?? '').localeCompare(b.day ?? '') || a.title.localeCompare(b.title))
           if (!list.length) return null
@@ -307,6 +322,7 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
   const pick = (kind: AttachmentKind, list: FileList | null) => {
     if (!list?.length) return
     setPicked({ kind, files: [...list] })
+    if (kind === 'document' && target.startsWith('city:')) setTarget('')
     setCaption('')
     setOnlyHere(false)
     setWholeBooking(undefined)
@@ -374,7 +390,7 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
             {m.files.addSome[picked.kind](picked.files.length)}
             {picked.files.length <= 3 && <span className="muted small"> · {picked.files.map((f) => f.name).join(', ')}</span>}
           </strong>
-          {choose && <BelongsToField value={target} onChange={setTarget} />}
+          {choose && <BelongsToField value={target} onChange={setTarget} cities={picked.kind === 'photo'} />}
           <WholeBookingField target={target} booking={booking} kind={picked.kind} value={whole} onChange={setWholeBooking} />
           {picked.files.length === 1 && (
             <Field label={m.files.caption}>
