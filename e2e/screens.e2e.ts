@@ -27,6 +27,8 @@ test('every main screen opens, fits a small phone and opens outside links in a n
     [`/trips/${trip}/places`, undefined],
     [`/trips/${trip}/money`, undefined],
     [`/trips/${trip}/photos`, undefined],
+    [`/trips/${trip}/photos/cities`, 'Cities'],
+    [`/trips/${trip}/photos/city/${encodeURIComponent(stay.city!)}`, undefined],
     [`/trips/${trip}/trip`, undefined],
     [`/trips/${trip}/share`, undefined],
     [`/trips/${trip}/reviews`, undefined],
@@ -46,7 +48,7 @@ test('every main screen opens, fits a small phone and opens outside links in a n
     [`/trips/${trip}/expenses/new`, undefined],
     [`/trips/${trip}/exchanges/new`, undefined],
   ]
-  expect(routes).toHaveLength(28)
+  expect(routes).toHaveLength(30)
 
   for (const [route, text] of routes) {
     await page.goto(`#${route}`)
