@@ -1,6 +1,6 @@
 # Photos by city
 
-Status: ready
+Status: shipped (0.19.0)
 Issue: https://github.com/waypoints-pwa/waypoints/issues/102
 Builds after: none
 
@@ -30,8 +30,9 @@ Sintra.
   saving doesn't move it by accident.
 - **No cities in the trip:** the Cities group is left out.
 - **Files tab, Photos view.** A **Cities** heading comes after Whole trip and before Stays, with one
-  section per city that has photos, titled `🏙️ Lisbon`. Sections go in the trip's city order. A city no
-  longer in the trip comes last, by name. As for items, a section shows 3 photos, and **See all N ›**
+  section per city that has photos, titled `🏙️ Lisbon`. Sections of cities with a stay or activity go by
+  their first day; the rest (cities only places have, and cities no longer in the trip) come after
+  them, by name. As for items, a section shows 3 photos, and **See all N ›**
   opens `/trips/<id>/photos/city/<city>` (the city's name, URL-encoded). That page has the title
   `🏙️ Lisbon`, the photo count and all the city's photos by day.
 - The Cities group page `/trips/<id>/photos/cities` shows every city photo by day, under the title

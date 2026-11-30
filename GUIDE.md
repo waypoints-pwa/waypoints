@@ -225,9 +225,11 @@ owed. **+ Payment** records any other payment.
 ### Files tab
 
 The 📎 Files tab has a switch at the top: **Documents** (tickets, bookings, insurance) or **Photos**. Both
-have a heading for what the files belong to, with the whole trip first, then stays, journeys, activities,
+have a heading for what the files belong to, with the whole trip first, then cities, stays, journeys, activities,
 places and expenses. Each item has its own section under its kind. Photos show 3 per section; tap
 **See all** to see all of that item's photos, by day.
+
+A photo can belong to one of the trip's cities: pick it under **Belongs to** when adding the photo, or on its edit page.
 
 To delete several, tap **Select**, tick them and tap **Delete**. **Select all** ticks everything shown.
 

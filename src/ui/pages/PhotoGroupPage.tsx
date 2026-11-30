@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ATTACHABLE_TABLES } from '../../db/types'
+import { fold } from '../../domain/places'
 import { m } from '../../i18n'
-import { attachableItems, bookingOf, ownerFinder, tripPhotos } from '../attachments'
+import { attachableItems, bookingOf, cityOf, ownerFinder, tripCityList, tripPhotos } from '../attachments'
 import { Notice } from '../components/bits'
 import { PhotosByDay, SelectBar, useSelection } from '../components/Attachments'
 import { FILE_GROUPS, isFileGroup } from '../fileGroups'
@@ -18,7 +19,7 @@ export function PhotoGroupPage() {
   const back = tripPath(t.trip.id, 'photos') + '?view=photos'
   if (!isFileGroup(group)) return <ItemGone backTo={back} />
   const ownerOf = ownerFinder(t)
-  const photos = tripPhotos(t).filter((a) => (ownerOf(a)?.table ?? 'trip') === group)
+  const photos = tripPhotos(t).filter((a) => (ownerOf(a)?.table ?? (cityOf(a) ? 'cities' : 'trip')) === group)
   const label = FILE_GROUPS.find((g) => g.key === group)?.label
   return (
     <>
@@ -65,8 +66,15 @@ export function PhotoItemPage() {
   const back = tripPath(t.trip.id, 'photos') + '?view=photos'
   const ownerOf = ownerFinder(t)
   const isTable = (ATTACHABLE_TABLES as readonly string[]).includes(group ?? '')
+  const cityKey = group === 'city' ? fold(itemId ?? '') : undefined
+  const cityPhotos = cityKey === undefined ? [] : tripPhotos(t).filter((a) => !ownerOf(a) && cityOf(a) !== undefined && fold(cityOf(a)!) === cityKey)
   const heading =
-    group === 'booking'
+    group === 'city'
+      ? (() => {
+          const name = tripCityList(t).find((c) => fold(c.name) === cityKey)?.name ?? (cityPhotos[0] && cityOf(cityPhotos[0]))
+          return name ? { emoji: '🏙️', title: name } : undefined
+        })()
+      : group === 'booking'
       ? (() => {
           const b = bookingOf(t, itemId)
           return b && { emoji: b.legs[0].emoji, title: b.route }
@@ -75,7 +83,7 @@ export function PhotoItemPage() {
         ? attachableItems(t).get(`${group}:${itemId}`)
         : undefined
   if (!heading) return <ItemGone backTo={back} />
-  const photos = tripPhotos(t).filter((a) => {
+  const photos = group === 'city' ? cityPhotos : tripPhotos(t).filter((a) => {
     const owner = ownerOf(a)
     if (!owner) return false
     return group === 'booking' ? !!owner.booking && owner.id === itemId : !owner.booking && owner.table === group && owner.id === itemId

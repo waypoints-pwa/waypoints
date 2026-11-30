@@ -4,6 +4,7 @@ import { plural } from '../plural'
 export const files: Messages['files'] = {
   groups: {
     trip: 'Toda a viagem',
+    cities: 'Cidades',
     stays: 'Estadias',
     transports: 'Trajetos',
     activities: 'Atividades',

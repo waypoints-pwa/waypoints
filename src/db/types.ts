@@ -231,6 +231,8 @@ export interface Attachment extends TripRecord {
    * it on its own journey only.
    */
   wholeBooking?: boolean
+  /** For a photo: the city it belongs to, when it belongs to no item. Versions before 0.19.0 show it with the whole trip. */
+  city?: string
   /** Traveller who added it. */
   addedBy?: string
   /** Kept only on the phone that added it: never sent to the sync server, so nobody else sees it. */

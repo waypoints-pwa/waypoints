@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { fold } from '../../domain/places'
 import { m } from '../../i18n'
-import { isPhoto, ownerFinder, sortDocuments, stateFinder, tripPhotos, useTripFiles } from '../attachments'
+import { cityOf, isPhoto, ownerFinder, sortDocuments, stateFinder, tripCityList, tripPhotos, useTripFiles } from '../attachments'
 import { Notice } from '../components/bits'
 import { AddAttachments, DocumentRow, PhotoTile, SelectBar, selectOf, useSelection } from '../components/Attachments'
 import { sectionFiles } from '../fileGroups'
@@ -19,7 +20,11 @@ export function PhotosPage() {
   const [deleted, setDeleted] = useState<string>()
   const view = params.get('view') === 'photos' ? 'photos' : 'documents'
   const docGroups = sectionFiles(sortDocuments(t.attachments.filter((a) => !isPhoto(a)), ownerOf), ownerOf)
-  const photoGroups = sectionFiles(tripPhotos(t), ownerOf)
+  const cities = tripCityList(t)
+  const photoGroups = sectionFiles(tripPhotos(t), ownerOf, (a) => {
+    const city = cityOf(a)
+    return city ? (cities.find((c) => fold(c.name) === fold(city)) ?? { name: city }) : undefined
+  })
   const shownDocs = docGroups.flatMap((g) => g.sections.flatMap((s) => s.items))
   const shownPhotos = photoGroups.flatMap((g) => g.sections.flatMap((s) => s.items.slice(0, 3)))
   const shown = view === 'documents' ? shownDocs : shownPhotos

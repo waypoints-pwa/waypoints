@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { TripCity } from '../domain/places'
 import type { ItemRef } from './attachments'
 import { type FileGroup, groupFiles, isFileGroup, sectionFiles } from './fileGroups'
 
@@ -101,6 +102,53 @@ describe('sectionFiles', () => {
     expect(result[0].sections[0].title).toBe('Whole trip')
     expect(result[0].sections[0].emoji).toBeUndefined()
     expect(result[0].sections[0].seeAll).toEqual(['photos', 'trip'])
+  })
+
+  describe('cities', () => {
+    type C = { n: string; owner?: ItemRef; city?: TripCity }
+    const runC = (list: C[]) =>
+      sectionFiles(
+        list,
+        (p) => p.owner,
+        (p) => p.city,
+      )
+
+    it('puts city files in a cities group after the whole trip', () => {
+      const result = runC([
+        { n: '1', owner: ref('stays', 's', 'Hotel', '2026-05-01') },
+        { n: '2', city: { name: 'Lisbon', day: '2026-05-01' } },
+        { n: '3' },
+      ])
+      expect(result.map((k) => k.group)).toEqual(['trip', 'cities', 'stays'])
+      expect(result[1].label).toBe('Cities')
+      expect(result[1].sections[0].title).toBe('Lisbon')
+      expect(result[1].sections[0].emoji).toBe('🏙️')
+      expect(result[1].sections[0].key).toBe('city:lisbon')
+    })
+
+    it('orders cities by day and puts one with no day last', () => {
+      const result = runC([
+        { n: '1', city: { name: 'Porto' } },
+        { n: '2', city: { name: 'Sintra', day: '2026-05-03' } },
+        { n: '3', city: { name: 'Lisbon', day: '2026-05-01' } },
+      ])
+      expect(result[0].sections.map((s) => s.title)).toEqual(['Lisbon', 'Sintra', 'Porto'])
+    })
+
+    it('sends a file with an owner and a city to its owner', () => {
+      const result = runC([{ n: '1', owner: ref('stays', 's', 'Hotel', '2026-05-01'), city: { name: 'Lisbon' } }])
+      expect(result.map((k) => k.group)).toEqual(['stays'])
+    })
+
+    it('keeps files with no owner under the whole trip without cityOf', () => {
+      const result = sectionFiles([{ n: '1', city: { name: 'Lisbon' } }], () => undefined)
+      expect(result.map((k) => k.group)).toEqual(['trip'])
+    })
+
+    it('encodes the city in seeAll', () => {
+      const result = runC([{ n: '1', city: { name: 'São Paulo' } }])
+      expect(result[0].sections[0].seeAll).toEqual(['photos', 'city', 'S%C3%A3o%20Paulo'])
+    })
   })
 
   it('keeps the input order inside a section', () => {

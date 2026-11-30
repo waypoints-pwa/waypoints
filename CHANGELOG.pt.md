@@ -8,6 +8,10 @@ o mesmo número de parágrafos, marcadores, **negritos** e `códigos`. Um teste 
 ficheiros correspondem. Escreve para quem usa a app, não para programadores.
 -->
 
+## 0.19.0 — 2026-11-30
+
+As fotos podem pertencer a uma cidade: escolhe uma das cidades da viagem em **Pertence a** ao adicioná-las, ou depois, na página de edição da foto. O separador Ficheiros mostra-as em **Cidades**.
+
 ## 0.18.1 — 2026-11-26
 
 Registar um pagamento feito pela pessoa que estava escolhida para o receber já não diz que ninguém o recebeu: o pagamento vai agora para a pessoa que o formulário mostra.

@@ -9,6 +9,10 @@ Write for people who use the app, not for developers.
 Every entry is also in CHANGELOG.pt.md, in Portuguese, with the same heading (a test enforces it).
 -->
 
+## 0.19.0 — 2026-11-30
+
+Photos can belong to a city: pick one of the trip's cities under **Belongs to** when you add them, or later on the photo's edit page. The Files tab shows them under **Cities**.
+
 ## 0.18.1 — 2026-11-26
 
 Recording a payment from the person who was set to receive it no longer says nobody received it: the payment now goes to the person the form shows.

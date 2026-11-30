@@ -211,6 +211,7 @@ const SPECS: { [T in RecordTable]: Record<string, { check: Check; required: bool
     itemTable: optional(WORD),
     itemId: optional(isId),
     wholeBooking: optional(bool),
+    city: optional(SHORT),
     addedBy: optional(isId),
     private: optional(bool),
   },

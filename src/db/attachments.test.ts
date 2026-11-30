@@ -60,6 +60,34 @@ describe('photos and documents', () => {
     expect(await db.outbox.count()).toBe(0)
   })
 
+  it('can belong to a city, moving between cities, items and the whole trip', async () => {
+    const [id] = await addAttachments(tripId, [photo()], { to: { city: ' Lisbon ' } })
+    expect(await db.attachments.get(id)).toMatchObject({ city: 'Lisbon' })
+    expect(await db.attachments.get(id)).not.toHaveProperty('itemTable')
+
+    await updateAttachment(id, { name: 'a.jpg', itemTable: 'activities', itemId: 'todo0001' })
+    expect(await db.attachments.get(id)).not.toHaveProperty('city')
+    await updateAttachment(id, { name: 'a.jpg', city: 'Porto' }) // item to city
+    const moved = (await db.attachments.get(id))!
+    expect(moved.city).toBe('Porto')
+    expect(moved.itemTable).toBeUndefined()
+    expect(moved.itemId).toBeUndefined()
+    expect(moved.wholeBooking).toBeUndefined()
+
+    await updateAttachment(id, { name: 'a.jpg' }) // to the whole trip
+    expect(await db.attachments.get(id)).not.toHaveProperty('city')
+  })
+
+  it('saved again with the same city change nothing', async () => {
+    const [id] = await addAttachments(tripId, [photo()], { to: { city: 'Lisbon' } })
+    const before = (await db.attachments.get(id))!
+    await db.outbox.clear()
+    await new Promise((r) => setTimeout(r, 5))
+    await updateAttachment(id, { name: before.name, city: 'Lisbon' })
+    expect((await db.attachments.get(id))!.updatedAt).toBe(before.updatedAt)
+    expect(await db.outbox.count()).toBe(0)
+  })
+
   it("can be for a journey's whole booking, and stop being when they move off journeys", async () => {
     const ticket = { ...photo(), kind: 'document' as const, name: 'E-ticket.pdf', type: 'application/pdf' }
     const [id] = await addAttachments(tripId, [ticket], { to: { itemTable: 'transports', itemId: 'move0001', wholeBooking: true } })

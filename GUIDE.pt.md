@@ -225,9 +225,11 @@ por pagar. **+ Pagamento** regista qualquer outro pagamento.
 ### Separador Ficheiros
 
 O separador 📎 Ficheiros tem um seletor no topo: **Documentos** (bilhetes, reservas, seguros) ou **Fotos**. Ambos
-têm um título para aquilo a que os ficheiros pertencem, com a viagem inteira primeiro, depois estadias, trajetos, atividades,
+têm um título para aquilo a que os ficheiros pertencem, com a viagem inteira primeiro, depois cidades, estadias, trajetos, atividades,
 locais e despesas. Cada item tem a sua própria secção sob o seu tipo. As fotos aparecem 3 por secção; toca em
 **Ver todas** para ver todas as fotos desse item, por dia.
+
+Uma foto pode pertencer a uma das cidades da viagem: escolhe-a em **Pertence a** ao adicionar a foto, ou na página de edição.
 
 Para eliminar vários, toca em **Selecionar**, marca-os e toca em **Eliminar**. **Selecionar tudo** marca tudo o que está à vista.
 

@@ -25,6 +25,24 @@ describe('checkRecord places', () => {
   })
 })
 
+describe('checkRecord attachments city', () => {
+  const attachment = {
+    id: 'file-0001',
+    tripId: 'trip-0001',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    kind: 'photo',
+    name: 'a.jpg',
+    type: 'image/jpeg',
+    size: 3,
+    sha256: 'a'.repeat(64),
+  }
+  it('accepts a city and refuses a 201-character one', () => {
+    expect(() => checkRecord('attachments', { ...attachment, city: 'Lisbon' })).not.toThrow()
+    expect(() => checkRecord('attachments', { ...attachment, city: 'a'.repeat(201) })).toThrow()
+  })
+})
+
 describe('checkRecord packing items', () => {
   const item = {
     id: 'pack-0001',
