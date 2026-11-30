@@ -15,6 +15,7 @@ import {
   parseCities,
   searchAirports,
   searchCities,
+  tripCities,
 } from './places'
 import { isTimeZone } from './time'
 
@@ -78,6 +79,53 @@ describe('searchCities', () => {
   it('returns nothing for nothing', () => {
     expect(searchCities(cities, '  ')).toEqual([])
     expect(searchCities(cities, ', Portugal')).toEqual([])
+  })
+})
+
+describe('tripCities', () => {
+  it('is empty for no cities', () => {
+    expect(tripCities([])).toEqual([])
+    expect(tripCities([{ day: '2026-05-01' }])).toEqual([])
+  })
+
+  it('skips blank cities', () => {
+    expect(tripCities([{ city: '' }, { city: '   ' }, {}, { city: 'Porto', day: '2026-05-01' }])).toEqual([{ name: 'Porto', day: '2026-05-01' }])
+  })
+
+  it('lists a city once, spelled as its earliest source', () => {
+    expect(
+      tripCities([
+        { city: 'Lisbon', day: '2026-05-03' },
+        { city: ' lisbon', day: '2026-05-01' },
+      ]),
+    ).toEqual([{ name: 'lisbon', day: '2026-05-01' }])
+  })
+
+  it('merges spellings that differ in accents', () => {
+    expect(
+      tripCities([
+        { city: 'Sao Paulo', day: '2026-06-02' },
+        { city: 'São Paulo', day: '2026-06-01' },
+      ]),
+    ).toEqual([{ name: 'São Paulo', day: '2026-06-01' }])
+  })
+
+  it('orders by day, then undated cities by name', () => {
+    expect(
+      tripCities([
+        { city: 'Porto' },
+        { city: 'Sintra', day: '2026-05-03' },
+        { city: 'Accra' },
+        { city: 'Lisbon', day: '2026-05-01' },
+        { city: 'Abu Dhabi' },
+      ]),
+    ).toEqual([
+      { name: 'Lisbon', day: '2026-05-01' },
+      { name: 'Sintra', day: '2026-05-03' },
+      { name: 'Abu Dhabi' },
+      { name: 'Accra' },
+      { name: 'Porto' },
+    ])
   })
 })
 

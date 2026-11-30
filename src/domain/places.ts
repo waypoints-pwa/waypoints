@@ -186,6 +186,35 @@ export function nearestCity(index: CityIndex, lat: number, lng: number): City | 
   return nearest
 }
 
+export interface TripCity {
+  name: string
+  /** The earliest day the trip is in it. */
+  day?: string
+}
+
+const dayCompare = (a?: string, b?: string) => (a === b ? 0 : a === undefined ? 1 : b === undefined ? -1 : a < b ? -1 : 1)
+
+/**
+ * The cities a trip has, from what's in it (stays, activities, places): each once, even when spelled
+ * differently ("Lisbon", "lisbon "). A city is spelled as its earliest source is. In the order the trip
+ * reaches them; cities with no day come last, by name.
+ */
+export function tripCities(sources: { city?: string; day?: string }[]): TripCity[] {
+  const groups = new Map<string, { city: string; day?: string }[]>()
+  for (const source of sources) {
+    const city = source.city?.trim()
+    if (!city) continue
+    const key = fold(city)
+    groups.set(key, [...(groups.get(key) ?? []), { city, day: source.day }])
+  }
+  const cities = [...groups.values()].map((group) => {
+    // A stable sort: undated sources stay in the order they came, after the dated ones.
+    const [first] = [...group].sort((a, b) => dayCompare(a.day, b.day))
+    return { name: first.city, day: first.day }
+  })
+  return cities.sort((a, b) => dayCompare(a.day, b.day) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+}
+
 export interface AirportIndex {
   airports: Airport[]
   byCode: Map<string, Airport>
