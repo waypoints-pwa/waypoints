@@ -10,7 +10,7 @@ ficheiros correspondem. Escreve para quem usa a app, não para programadores.
 
 ## 0.20.0 — 2026-12-02
 
-As viagens podem agora ser deslocações na cidade: táxi, metro, autocarro urbano ou elétrico. Aparecem no plano, mas não mudam o fuso horário do que adicionas a seguir, e o relatório da viagem conta-as à parte. As despesas têm uma nova categoria **Transportes locais**; **Transportes** passou a chamar-se **Trajetos**.
+Os trajetos podem agora ser viagens na cidade: táxi, metro, autocarro urbano ou elétrico. Aparecem no plano, mas não mudam o fuso horário do que adicionas a seguir, e o relatório da viagem conta-as à parte. As despesas têm uma nova categoria **Transportes locais**; **Transportes** passou a chamar-se **Trajetos**.
 
 ## 0.19.0 — 2026-11-30
 
