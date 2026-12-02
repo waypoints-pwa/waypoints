@@ -142,11 +142,12 @@ describe('the trip report', () => {
     input.transports = [
       transport({ mode: 'flight', from: 'Lisbon', to: 'Tokyo', departDate: '2027-03-10', departTime: '08:00', arriveTime: '22:00' }),
       transport({ id: 'move0002', mode: 'train', from: 'Tokyo', to: 'Kyoto', departDate: '2027-03-11', departTime: '09:00', arriveTime: '11:00' }),
-      transport({ id: 'move0003', mode: 'taxi', from: 'Hotel', to: 'Museum', departDate: '2027-03-12', departTime: '09:00', arriveTime: '23:00' }),
+      transport({ id: 'move0003', mode: 'taxi', from: 'Hotel', to: 'Museum', departDate: '2027-03-12', departTime: '09:00', arriveTime: '23:30' }),
       transport({ id: 'move0004', mode: 'taxi', from: 'Museum', to: 'Hotel', departDate: '2027-03-12', departTime: '10:00', arriveTime: '10:20' }),
     ]
     const { journeys, busiestDay } = buildReport(input, AFTER)
     expect(journeys.count).toBe(2)
+    expect(journeys.minutes).toBe(960)
     expect(journeys.byMode.map((b) => b.mode).sort()).toEqual(['flight', 'train'])
     expect(journeys.longest).toMatchObject({ mode: 'flight' })
     expect(journeys.local).toEqual({ count: 2, byMode: [{ mode: 'taxi', count: 2 }] })
