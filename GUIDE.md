@@ -76,7 +76,8 @@ plan goes in from the Plan tab, with **+ Stay**, **+ Transport** and **+ Activit
 ### Stays, transport and activities
 
 - A **stay** is a hotel, an apartment or any bed for the night, with check-in and check-out.
-- **Transport** is a flight, train, bus or ferry.
+- **Transport** is a flight, train, bus or ferry between cities, or a ride around town: a taxi, the metro, a city bus or a
+  tram. Rides around town don't change the time zone of what you add next.
 - An **activity** is anything you do: a visit, a dinner, a tour.
 
 Each one can have an address, a phone number, a booking link and a **booking reference**. Tap a booking
@@ -191,6 +192,7 @@ On the 💶 Money tab, add an expense: what it was, how much, in which currency,
 
 <img src="docs/guide/money.png" alt="The Money tab: what was spent so far, by category, and the Exchange rates card" width="300">
 
+- Pick a category. Taxis and the metro go under **Getting around**, and journeys between cities under **Journeys**.
 - Use **any currency**.
 - **Split** equally between the people who share it, or by exact amounts.
 - Paid by **several people**? Tap **Paid by several people?** and split who paid equally or by different amounts.
