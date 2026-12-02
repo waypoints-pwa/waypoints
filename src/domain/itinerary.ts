@@ -61,12 +61,20 @@ export function planEntries(stays: Stay[], transports: Transport[], activities: 
   return entries.sort((a, b) => a.day.localeCompare(b.day) || a.at - b.at)
 }
 
+/** Rides around town: they never decide the time zone of what comes after. */
+export const LOCAL_MODES: readonly string[] = ['taxi', 'metro', 'cityBus', 'tram']
+
+export function isLocalRide(r: Pick<Transport, 'mode'>): boolean {
+  return LOCAL_MODES.includes(r.mode)
+}
+
 /**
  * The time zone the plan has you in on `day`, for something new on that day: where the last journey
  * arriving by then took you, or the last stay checked into by then, whichever was later. Before any
  * of those, where the first journey leaves from (or the first stay is). Undefined without either.
  */
-export function zoneOnDay(day: Day, stays: Stay[], transports: Transport[]): string | undefined {
+export function zoneOnDay(day: Day, stays: Stay[], allTransports: Transport[]): string | undefined {
+  const transports = allTransports.filter((t) => !isLocalRide(t))
   type Mark = { day: Day; at: number; zone: string }
   const checkIns: Mark[] = stays.map((s) => ({ day: s.checkInDate, at: at('checkin', s.checkInDate, s.checkInTime, s.timeZone), zone: s.timeZone }))
   const arrivals: Mark[] = transports.map((t) => {

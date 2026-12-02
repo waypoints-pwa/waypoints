@@ -75,7 +75,7 @@ export interface Stay extends TripRecord {
   notes?: string
 }
 
-export const TRANSPORT_MODES = ['flight', 'train', 'bus', 'car', 'ferry', 'other'] as const
+export const TRANSPORT_MODES = ['flight', 'train', 'bus', 'car', 'ferry', 'other', 'taxi', 'metro', 'cityBus', 'tram'] as const
 export type TransportMode = (typeof TRANSPORT_MODES)[number]
 
 export interface Transport extends TripRecord {

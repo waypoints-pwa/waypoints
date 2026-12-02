@@ -113,6 +113,17 @@ describe('zoneOnDay', () => {
     expect(zoneOnDay('2027-04-05', [tokyo, seoul], [ferry])).toBe('Asia/Tokyo')
   })
 
+  it('ignores rides around town: a taxi saved in another zone moves nothing', () => {
+    const taxi = transport({ id: 'move0013', mode: 'taxi', departDate: '2027-04-10', departTime: '10:00', departTimeZone: 'Asia/Seoul', arriveTimeZone: 'Asia/Seoul' })
+    expect(zoneOnDay('2027-04-12', [kyoto], [toTokyo, home, taxi])).toBe('Europe/Lisbon')
+    expect(zoneOnDay('2027-04-12', [kyoto], [toTokyo, home])).toBe('Europe/Lisbon')
+  })
+
+  it('has no zone from a taxi alone', () => {
+    const taxi = transport({ id: 'move0014', mode: 'taxi', departDate: '2027-04-10', departTimeZone: 'Asia/Seoul' })
+    expect(zoneOnDay('2027-04-10', [], [taxi])).toBeUndefined()
+  })
+
   it('has nothing to say about an empty plan', () => {
     expect(zoneOnDay('2027-04-01', [], [])).toBeUndefined()
   })
