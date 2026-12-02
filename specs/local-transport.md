@@ -1,6 +1,6 @@
 # Transport around town
 
-Status: ready
+Status: building
 Issue: https://github.com/waypoints-pwa/waypoints/issues/105
 Builds after: none
 
