@@ -24,6 +24,10 @@ export const TRANSPORT_MODES: Labels<TransportMode> = {
   car: { label: m.labels.transport.car, emoji: '🚗' },
   ferry: { label: m.labels.transport.ferry, emoji: '⛴️' },
   other: { label: m.labels.transport.other, emoji: '🧭' },
+  taxi: { label: m.labels.transport.taxi, emoji: '🚕' },
+  metro: { label: m.labels.transport.metro, emoji: '🚇' },
+  cityBus: { label: m.labels.transport.cityBus, emoji: '🚍' },
+  tram: { label: m.labels.transport.tram, emoji: '🚋' },
 }
 
 export const PLACE_CATEGORIES: Labels<PlaceCategory> = {
