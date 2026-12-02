@@ -76,7 +76,8 @@ planeias entra a partir do separador Plano, com **+ Estadia**, **+ Trajeto** e *
 ### Estadias, trajetos e atividades
 
 - Uma **estadia** é um hotel, um apartamento ou qualquer cama para dormir, com check-in e check-out.
-- Um **trajeto** é um voo, comboio, autocarro ou ferry.
+- Um **trajeto** é um voo, comboio, autocarro ou ferry entre cidades, ou uma viagem na cidade: um táxi, o metro, um autocarro
+  urbano ou um elétrico. As viagens na cidade não mudam o fuso horário do que adicionas a seguir.
 - Uma **atividade** é qualquer coisa que faças: uma visita, um jantar, uma excursão.
 
 Cada uma pode ter uma morada, um número de telefone, um link de reserva e uma **referência da reserva**. Toca numa referência
@@ -191,6 +192,7 @@ No separador 💶 Dinheiro, adiciona uma despesa: o que foi, quanto, em que moed
 
 <img src="docs/guide/pt/money.png" alt="O separador Dinheiro: o que foi gasto até agora, por categoria, e o cartão Taxas de câmbio" width="300">
 
+- Escolhe uma categoria. Os táxis e o metro ficam em **Transportes locais**, e os trajetos entre cidades em **Trajetos**.
 - Usa **qualquer moeda**.
 - **Divide** por igual entre as pessoas que a partilham, ou por valores exatos.
 - Pago por **várias pessoas**? Toca em **Pago por várias pessoas?** e divide quem pagou por igual ou por valores diferentes.

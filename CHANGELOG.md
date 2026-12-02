@@ -9,6 +9,10 @@ Write for people who use the app, not for developers.
 Every entry is also in CHANGELOG.pt.md, in Portuguese, with the same heading (a test enforces it).
 -->
 
+## 0.20.0 — 2026-12-02
+
+Journeys can now be rides around town: taxi, metro, city bus or tram. They show on the plan but don't change the time zone of what you add next, and the trip report counts them apart. Expenses have a new **Getting around** category; **Transport** is now called **Journeys**.
+
 ## 0.19.0 — 2026-11-30
 
 Photos can belong to a city: pick one of the trip's cities under **Belongs to** when you add them, or later on the photo's edit page. The Files tab shows them under **Cities**.

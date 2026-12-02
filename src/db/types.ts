@@ -75,7 +75,7 @@ export interface Stay extends TripRecord {
   notes?: string
 }
 
-export const TRANSPORT_MODES = ['flight', 'train', 'bus', 'car', 'ferry', 'other'] as const
+export const TRANSPORT_MODES = ['flight', 'train', 'bus', 'car', 'ferry', 'other', 'taxi', 'metro', 'cityBus', 'tram'] as const
 export type TransportMode = (typeof TRANSPORT_MODES)[number]
 
 export interface Transport extends TripRecord {
@@ -131,7 +131,7 @@ export interface Place extends TripRecord {
   lng?: number
 }
 
-export const EXPENSE_CATEGORIES = ['food', 'groceries', 'transport', 'stay', 'activities', 'shopping', 'other'] as const
+export const EXPENSE_CATEGORIES = ['food', 'groceries', 'transport', 'localTransport', 'stay', 'activities', 'shopping', 'other'] as const
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number]
 
 /** Who an expense is for: split equally, or exact amounts (in the expense's currency) per traveller. */

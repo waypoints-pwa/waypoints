@@ -2,7 +2,7 @@ import type { Messages } from '../en'
 
 export const labels: Messages['labels'] = {
   stay: { hotel: 'Hotel', apartment: 'Apartamento', hostel: 'Hostel', house: 'Casa', camping: 'Campismo', other: 'Outro' },
-  transport: { flight: 'Voo', train: 'Comboio', bus: 'Autocarro', car: 'Carro', ferry: 'Ferry', other: 'Outro' },
+  transport: { flight: 'Voo', train: 'Comboio', bus: 'Autocarro', car: 'Carro', ferry: 'Ferry', other: 'Outro', taxi: 'Táxi', metro: 'Metro', cityBus: 'Autocarro urbano', tram: 'Elétrico' },
   place: {
     sight: 'Atrações',
     museum: 'Museus',
@@ -15,7 +15,8 @@ export const labels: Messages['labels'] = {
   expense: {
     food: 'Comida e bebida',
     groceries: 'Supermercado',
-    transport: 'Transportes',
+    transport: 'Trajetos',
+    localTransport: 'Transportes locais',
     stay: 'Alojamento',
     activities: 'Atividades',
     shopping: 'Compras',

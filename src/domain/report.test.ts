@@ -136,6 +136,25 @@ describe('the trip report', () => {
     expect(report.busiestDay).toEqual({ day: '2027-03-11', count: 3 })
   })
 
+  it('counts rides around town apart from the journeys', () => {
+    const input = lisbon()
+    input.activities = []
+    input.transports = [
+      transport({ mode: 'flight', from: 'Lisbon', to: 'Tokyo', departDate: '2027-03-10', departTime: '08:00', arriveTime: '22:00' }),
+      transport({ id: 'move0002', mode: 'train', from: 'Tokyo', to: 'Kyoto', departDate: '2027-03-11', departTime: '09:00', arriveTime: '11:00' }),
+      transport({ id: 'move0003', mode: 'taxi', from: 'Hotel', to: 'Museum', departDate: '2027-03-12', departTime: '09:00', arriveTime: '23:30' }),
+      transport({ id: 'move0004', mode: 'taxi', from: 'Museum', to: 'Hotel', departDate: '2027-03-12', departTime: '10:00', arriveTime: '10:20' }),
+    ]
+    const { journeys, busiestDay } = buildReport(input, AFTER)
+    expect(journeys.count).toBe(2)
+    expect(journeys.minutes).toBe(960)
+    expect(journeys.byMode.map((b) => b.mode).sort()).toEqual(['flight', 'train'])
+    expect(journeys.longest).toMatchObject({ mode: 'flight' })
+    expect(journeys.local).toEqual({ count: 2, byMode: [{ mode: 'taxi', count: 2 }] })
+    expect(busiestDay).toEqual({ day: '2027-03-12', count: 2 })
+    expect(buildReport(lisbon(), AFTER).journeys.local).toBeUndefined()
+  })
+
   it('has everything reviewed, top rated first, with everyone’s reviews in the trip’s order', () => {
     expect(report.reviewed.map((i) => [i.title, i.average])).toEqual([
       ['Fado night', 4.5],
@@ -202,6 +221,16 @@ describe('a kept report', () => {
 
   it('reads back as it was made', () => {
     expect(readReport(json(report))).toEqual(json(report))
+  })
+
+  it('keeps the rides around town, and drops them when they are broken', () => {
+    const input = lisbon()
+    input.transports = [...input.transports, transport({ id: 'move0009', mode: 'taxi', from: 'Hotel', to: 'Museum' })]
+    const withRides = json(buildReport(input, AFTER))
+    expect(withRides.journeys.local).toEqual({ count: 1, byMode: [{ mode: 'taxi', count: 1 }] })
+    expect(readReport(withRides)).toEqual(withRides)
+    const broken = { ...withRides, journeys: { ...withRides.journeys, local: { count: 'x', byMode: [{ mode: 'taxi', count: 1 }] } } }
+    expect(readReport(broken)!.journeys.local).toBeUndefined()
   })
 
   it("isn't read when it's in another format or isn't a report", () => {

@@ -4,7 +4,7 @@ import { m } from '../../i18n'
 import type { Transport, TransportMode } from '../../db/types'
 import { connections } from '../../domain/bookings'
 import { transportEvent } from '../../domain/calendar'
-import { transportDuration, tripPhase } from '../../domain/itinerary'
+import { isLocalRide, LOCAL_MODES, transportDuration, tripPhase } from '../../domain/itinerary'
 import { mapQuery } from '../../domain/links'
 import { airportCode } from '../../domain/places'
 import { isDay, zoneCity, zonedInstant } from '../../domain/time'
@@ -22,6 +22,8 @@ import { ReviewsCard } from '../components/Reviews'
 import { ItemFooter, ItemForm, ItemGone } from './common'
 import { opt, useSave } from './save'
 import { useItemZone } from './zone'
+
+const MODE_KEYS = Object.keys(TRANSPORT_MODES) as TransportMode[]
 
 export function TransportFormPage() {
   const t = useTrip()
@@ -55,6 +57,7 @@ function TransportForm({ existing, date }: { existing?: Transport; date: string 
   const { save, busy, error, setError } = useSave('transports', existing?.id)
   const flight = mode === 'flight'
   // Picking an airport or a city sets the time zone its times are in.
+  const local = isLocalRide({ mode: mode as TransportMode })
   const PlaceField = flight ? AirportField : CityField
 
   const onSubmit = () => {
@@ -89,11 +92,27 @@ function TransportForm({ existing, date }: { existing?: Transport; date: string 
 
   return (
     <ItemForm title={existing ? m.journeys.editTitle : m.journeys.newTitle} error={error} busy={busy} onSubmit={onSubmit}>
-      <ChoiceChips label={m.journeys.how} options={TRANSPORT_MODES} value={mode} onChange={setMode} />
-      <div className="field-pair">
-        <PlaceField label={m.journeys.from} value={from} onChange={setFrom} onZone={setDepartTimeZone} placeholder={flight ? m.journeys.cityOrCode : m.journeys.lisbon} />
-        <PlaceField label={m.journeys.to} value={to} onChange={setTo} onZone={setArriveTimeZone} placeholder={flight ? m.journeys.cityOrCode : m.journeys.porto} />
-      </div>
+      <ChoiceChips
+        label={m.journeys.how}
+        options={TRANSPORT_MODES}
+        value={mode}
+        onChange={setMode}
+        groups={[
+          { label: m.journeys.betweenCities, keys: MODE_KEYS.filter((k) => !LOCAL_MODES.includes(k)) },
+          { label: m.journeys.aroundTown, keys: MODE_KEYS.filter((k) => LOCAL_MODES.includes(k)) },
+        ]}
+      />
+      {local ? (
+        <div className="field-pair">
+          <TextField label={m.journeys.from} value={from} onChange={setFrom} placeholder={m.journeys.hotel} maxLength={200} />
+          <TextField label={m.journeys.to} value={to} onChange={setTo} placeholder={m.journeys.museum} maxLength={200} />
+        </div>
+      ) : (
+        <div className="field-pair">
+          <PlaceField label={m.journeys.from} value={from} onChange={setFrom} onZone={setDepartTimeZone} placeholder={flight ? m.journeys.cityOrCode : m.journeys.lisbon} />
+          <PlaceField label={m.journeys.to} value={to} onChange={setTo} onZone={setArriveTimeZone} placeholder={flight ? m.journeys.cityOrCode : m.journeys.porto} />
+        </div>
+      )}
       <DateTimeField label={m.journeys.leaves} date={departDate} time={departTime} required onDate={setDepartDate} onTime={setDepartTime} />
       <ZoneField label={m.journeys.departureLocalTo} value={departTimeZone} onChange={setDepartTimeZone} suggestions={t.zones} />
       <DateTimeField

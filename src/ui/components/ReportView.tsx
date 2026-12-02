@@ -350,7 +350,7 @@ function ReviewedList({ items, shareable }: { items: ReportItem[]; shareable: bo
 
 function StaysSection({ report }: { report: TripReport }) {
   const { stays, journeys } = report
-  if (!stays.length && !journeys.count) return null
+  if (!stays.length && !journeys.count && !journeys.local) return null
   return (
     <section className="card">
       <h3>{m.report.staysJourneys}</h3>
@@ -379,6 +379,22 @@ function StaysSection({ report }: { report: TripReport }) {
           </p>
           <div className="chips">
             {journeys.byMode.map(({ mode, count }) => {
+              const label = labelOf(TRANSPORT_MODES, mode)
+              return (
+                <span key={mode} className="chip">
+                  {label.emoji} {label.label}
+                  {count > 1 && ` × ${count}`}
+                </span>
+              )
+            })}
+          </div>
+        </>
+      )}
+      {journeys.local && (
+        <>
+          <p>{m.report.rideCount(journeys.local.count)}</p>
+          <div className="chips">
+            {journeys.local.byMode.map(({ mode, count }) => {
               const label = labelOf(TRANSPORT_MODES, mode)
               return (
                 <span key={mode} className="chip">

@@ -58,18 +58,41 @@ export function DateTimeField(props: {
   )
 }
 
-/** Single choice shown as chips: kinds, modes, categories. */
-export function ChoiceChips<K extends string>({ label, options, value, onChange }: { label: string; options: Record<K, Label>; value: string; onChange: (v: K) => void }) {
+/** Single choice shown as chips: kinds, modes, categories. With `groups`, one labelled row per group. */
+export function ChoiceChips<K extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  groups,
+}: {
+  label: string
+  options: Record<K, Label>
+  value: string
+  onChange: (v: K) => void
+  groups?: { label: string; keys: K[] }[]
+}) {
+  const chip = (key: K) => {
+    const { label: text, emoji } = options[key]
+    return (
+      <button key={key} type="button" role="radio" aria-checked={value === key} className="toggle-chip" onClick={() => onChange(key)}>
+        {emoji} {text}
+      </button>
+    )
+  }
   return (
     <div className="field" role="radiogroup" aria-label={label}>
       <span>{label}</span>
-      <div className="chips">
-        {(Object.entries(options) as [K, Label][]).map(([key, { label: text, emoji }]) => (
-          <button key={key} type="button" role="radio" aria-checked={value === key} className="toggle-chip" onClick={() => onChange(key)}>
-            {emoji} {text}
-          </button>
-        ))}
-      </div>
+      {groups ? (
+        groups.map((g) => (
+          <div key={g.label}>
+            <small className="muted">{g.label}</small>
+            <div className="chips">{g.keys.map(chip)}</div>
+          </div>
+        ))
+      ) : (
+        <div className="chips">{(Object.keys(options) as K[]).map(chip)}</div>
+      )}
     </div>
   )
 }
