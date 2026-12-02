@@ -1,6 +1,6 @@
 # Transport around town
 
-Status: building
+Status: shipped (0.20.0)
 Issue: https://github.com/waypoints-pwa/waypoints/issues/105
 Builds after: none
 
@@ -93,7 +93,7 @@ nothing new, these are ordinary records.
    - Executor: sonnet
 
 5. **Guide, both languages**
-   - Change: `GUIDE.md` §4: "**Transport** is a flight, train, bus or ferry" becomes a line that also names rides around town (taxi, metro, city bus, tram), and a sentence that rides don't change the time zone of what you add next. In the Money section (around the `money.png` picture, l. 192), add one sentence that taxis and the metro go under **Getting around**, and journeys between cities under **Journeys**. Same changes in `GUIDE.pt.md` (same sections). Re-run `npm run guide:screenshots` (both languages): `money.png` must show a "Getting around" / "Transportes locais" bar for the subway; no other picture needs to change.
+   - Change: `GUIDE.md` §4: "**Transport** is a flight, train, bus or ferry" becomes a line that also names rides around town (taxi, metro, city bus, tram), and a sentence that rides don't change the time zone of what you add next. In the Money section (around the `money.png` picture, l. 192), add one sentence that taxis and the metro go under **Getting around**, and journeys between cities under **Journeys**. Same changes in `GUIDE.pt.md` (same sections). Re-run `npm run guide:screenshots` (both languages): `money.png` must show a "Getting around" / "Transportes locais" bar for the subway, and `expense.png` (the Shinkansen expense) shows 🚆 Journeys / Trajetos; no other picture needs to change.
    - Depends on: tasks 2–4
    - Done when: `npx vitest run scripts/guide` passes; every **bold** label added to the guides is found by `grep -rn "<label>" src/i18n`; `git diff --stat docs/guide` shows `money.png` and `pt/money.png` changed.
    - Executor: sonnet
@@ -134,3 +134,7 @@ nothing new, these are ordinary records.
 - Old `transport` expenses aren't moved: we can't tell a taxi from a train ticket. People recategorize if they want.
 - `specs/trip-budget.md` (draft) budgets by `EXPENSE_CATEGORIES`; it reads the list, so it gains the new
   category with no work. Not a build-order dependency.
+- As shipped: the Portuguese word for a ride is "viagem na cidade" / "viagens na cidade" (report and guide).
+  "viagem" is also the glossary's word for a trip; a dedicated glossary entry for "ride" may follow.
+- As shipped: calendar export (`MODE_EMOJI` in `src/domain/calendar.ts`) has no emoji for the new modes, so
+  rides show 🧭 there, as the spec left calendar export unchanged.
