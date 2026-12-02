@@ -1,7 +1,7 @@
 import type { Activity, Day, Exchange, Expense, Place, Review, Stay, Transport, Traveller, Trip } from '../db/types.ts'
 import { awaitingCost, balances, rateFinder, settleUp, toTripCurrency, totals } from './expenses.ts'
 import { derivedId } from './ids.ts'
-import { transportDuration } from './itinerary.ts'
+import { isLocalRide, transportDuration } from './itinerary.ts'
 import { fold } from './places.ts'
 import { isTimestamp } from './records.ts'
 import { averageStars, canReview, plannedPlaces, reviewsOf, reviewTargets, type ReviewTarget } from './reviews.ts'
@@ -100,6 +100,8 @@ export interface ReportJourneys {
   /** Journeys without both times, left out of `minutes`. */
   untimed: number
   longest?: { from: string; to: string; mode: string; minutes: number }
+  /** Rides around town (taxi, metro...), left out of everything above. Absent when there were none. */
+  local?: { count: number; byMode: { mode: string; count: number }[] }
 }
 
 /** Something reviewed, with everyone's reviews of it. */
@@ -281,7 +283,14 @@ function moneyOf(input: ReportInput, travellers: Traveller[], nameOf: (id: strin
   }
 }
 
-function journeysOf(transports: Transport[]): ReportJourneys {
+const byMostFirst = (modes: Map<string, number>) =>
+  [...modes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([mode, count]) => ({ mode, count }))
+
+function journeysOf(all: Transport[]): ReportJourneys {
+  const transports = all.filter((r) => !isLocalRide(r))
+  const rides = all.filter(isLocalRide)
+  const rideModes = new Map<string, number>()
+  for (const r of rides) rideModes.set(r.mode, (rideModes.get(r.mode) ?? 0) + 1)
   const modes = new Map<string, number>()
   let ms = 0
   let untimed = 0
@@ -298,10 +307,11 @@ function journeysOf(transports: Transport[]): ReportJourneys {
   }
   return {
     count: transports.length,
-    byMode: [...modes].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([mode, count]) => ({ mode, count })),
+    byMode: byMostFirst(modes),
     minutes: Math.round(ms / 60_000),
     untimed,
     longest: longest && { from: longest.r.from, to: longest.r.to, mode: longest.r.mode, minutes: Math.round(longest.ms / 60_000) },
+    ...(rides.length > 0 && { local: { count: rides.length, byMode: byMostFirst(rideModes) } }),
   }
 }
 
@@ -380,6 +390,8 @@ export function readReport(raw: unknown): TripReport | undefined {
   const money = objectOf(raw.money)
   const journeys = objectOf(raw.journeys)
   const longest = objectOf(journeys.longest)
+  const local = objectOf(journeys.local)
+  const rides = whole(local.count)
   const busiest = objectOf(raw.busiestDay)
   const photos = objectOf(raw.photos)
   return {
@@ -430,6 +442,10 @@ export function readReport(raw: unknown): TripReport | undefined {
         text(longest.to),
         text(longest.mode),
       ),
+      local:
+        rides > 0
+          ? { count: rides, byMode: listOf(local.byMode, (x) => all({ mode: text(x.mode, 40)!, count: whole(x.count) }, text(x.mode))) }
+          : undefined,
     },
     activities: whole(raw.activities),
     placesVisited: whole(raw.placesVisited),

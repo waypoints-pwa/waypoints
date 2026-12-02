@@ -77,6 +77,7 @@ export const report = {
   staysJourneys: 'Stays & journeys',
   nights: (n: number): string => plural(n, 'night'),
   journeyCount: (n: number): string => plural(n, 'journey'),
+  rideCount: (n: number): string => plural(n, 'ride around town', 'rides around town'),
   travelling: (duration: string): string => `, ${duration} travelling`,
   withoutTimes: (n: number): string => ` (and ${n} without times)`,
 }

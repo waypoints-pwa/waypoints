@@ -78,6 +78,7 @@ export const report: Messages['report'] = {
   staysJourneys: 'Estadias e trajetos',
   nights: (n) => plural(n, 'noite', 'noites'),
   journeyCount: (n) => plural(n, 'trajeto', 'trajetos'),
+  rideCount: (n) => plural(n, 'viagem na cidade', 'viagens na cidade'),
   travelling: (duration) => `, ${duration} em viagem`,
   withoutTimes: (n) => ` (e ${n} sem horário)`,
 }
