@@ -94,7 +94,7 @@ export async function demoBackup(language: Language = 'en'): Promise<Backup> {
     expense(t.flights, 1650, 'EUR', '2026-03-20', 'transport', ana.id, equal, { paidWith: 'card' }),
     expense('Hotel Sakura', 540, 'EUR', '2026-04-09', 'stay', ben.id, equal, { paidWith: 'card' }),
     expense(t.ramen, 4800, 'JPY', '2026-04-09', 'food', chloe.id, equal, { paidWith: 'cash' }),
-    expense(t.subway, 6000, 'JPY', '2026-04-09', 'transport', ana.id, equal, { paidWith: 'cash' }),
+    expense(t.subway, 6000, 'JPY', '2026-04-09', 'localTransport', ana.id, equal, { paidWith: 'cash' }),
     expense(t.teamlab, 12600, 'JPY', '2026-04-10', 'activities', ben.id, equal, { paidWith: 'card', rate: 163.2 }),
     // A card payment with no rate yet: shows as "cost pending".
     expense(t.shinkansen, 41400, 'JPY', '2026-04-12', 'transport', ana.id, equal, { paidWith: 'card' }),

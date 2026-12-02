@@ -43,7 +43,8 @@ export const PLACE_CATEGORIES: Labels<PlaceCategory> = {
 export const EXPENSE_CATEGORIES: Labels<ExpenseCategory> = {
   food: { label: m.labels.expense.food, emoji: '🍽️' },
   groceries: { label: m.labels.expense.groceries, emoji: '🛒' },
-  transport: { label: m.labels.expense.transport, emoji: '🚕' },
+  transport: { label: m.labels.expense.transport, emoji: '🚆' },
+  localTransport: { label: m.labels.expense.localTransport, emoji: '🚕' },
   stay: { label: m.labels.expense.stay, emoji: '🏨' },
   activities: { label: m.labels.expense.activities, emoji: '🎟️' },
   shopping: { label: m.labels.expense.shopping, emoji: '🛍️' },
