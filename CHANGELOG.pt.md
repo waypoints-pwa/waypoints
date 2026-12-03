@@ -8,6 +8,10 @@ o mesmo número de parágrafos, marcadores, **negritos** e `códigos`. Um teste 
 ficheiros correspondem. Escreve para quem usa a app, não para programadores.
 -->
 
+## 0.20.1 — 2026-12-02
+
+A categoria de despesas **Trajetos** tem um avião ✈️ em vez de um comboio.
+
 ## 0.20.0 — 2026-12-02
 
 Os trajetos podem agora ser viagens na cidade: táxi, metro, autocarro urbano ou elétrico. Aparecem no plano, mas não mudam o fuso horário do que adicionas a seguir, e o relatório da viagem conta-as à parte. As despesas têm uma nova categoria **Transportes locais**; **Transportes** passou a chamar-se **Trajetos**.

@@ -24,7 +24,7 @@ Money tab lumps the metro in with the train tickets.
    between-cities journeys. Rides around town get their own line under them: "3 rides around town"
    followed by their mode chips (e.g. "🚕 Taxi × 2 🚇 Metro"). With no rides, no line. With rides but no
    journeys, only the rides line shows. The busiest day still counts every ride (it counts what's planned).
-5. **Expense categories.** The expense category `transport` is relabelled **🚆 Journeys** and a new
+5. **Expense categories.** The expense category `transport` is relabelled **✈️ Journeys** and a new
    category **🚕 Getting around** (`localTransport`) follows it in the chips. The Money tab's category
    bars and the trip report's spending by category show them apart. Existing expenses keep `transport`
    (so an old taxi expense shows under Journeys until someone changes it); nothing is migrated.
@@ -81,7 +81,7 @@ nothing new, these are ordinary records.
    - Executor: sonnet
 
 3. **"Getting around" expense category**
-   - Change: in `src/db/types.ts` add `'localTransport'` to `EXPENSE_CATEGORIES` right after `'transport'`; in `src/ui/labels.ts` set `transport` to 🚆 and add `localTransport: { label: m.labels.expense.localTransport, emoji: '🚕' }` after it (the words come from task 2). In `scripts/guide/demo-trip.ts` change the `t.subway` expense's category to `'localTransport'`.
+   - Change: in `src/db/types.ts` add `'localTransport'` to `EXPENSE_CATEGORIES` right after `'transport'`; in `src/ui/labels.ts` set `transport` to ✈️ (🚆 in 0.20.0) and add `localTransport: { label: m.labels.expense.localTransport, emoji: '🚕' }` after it (the words come from task 2). In `scripts/guide/demo-trip.ts` change the `t.subway` expense's category to `'localTransport'`.
    - Depends on: task 2
    - Done when: `npm run typecheck` passes and `npx vitest run scripts/guide` passes.
    - Executor: sonnet
@@ -93,7 +93,7 @@ nothing new, these are ordinary records.
    - Executor: sonnet
 
 5. **Guide, both languages**
-   - Change: `GUIDE.md` §4: "**Transport** is a flight, train, bus or ferry" becomes a line that also names rides around town (taxi, metro, city bus, tram), and a sentence that rides don't change the time zone of what you add next. In the Money section (around the `money.png` picture, l. 192), add one sentence that taxis and the metro go under **Getting around**, and journeys between cities under **Journeys**. Same changes in `GUIDE.pt.md` (same sections). Re-run `npm run guide:screenshots` (both languages): `money.png` must show a "Getting around" / "Transportes locais" bar for the subway, and `expense.png` (the Shinkansen expense) shows 🚆 Journeys / Trajetos; no other picture needs to change.
+   - Change: `GUIDE.md` §4: "**Transport** is a flight, train, bus or ferry" becomes a line that also names rides around town (taxi, metro, city bus, tram), and a sentence that rides don't change the time zone of what you add next. In the Money section (around the `money.png` picture, l. 192), add one sentence that taxis and the metro go under **Getting around**, and journeys between cities under **Journeys**. Same changes in `GUIDE.pt.md` (same sections). Re-run `npm run guide:screenshots` (both languages): `money.png` must show a "Getting around" / "Transportes locais" bar for the subway, and `expense.png` (the Shinkansen expense) shows ✈️ Journeys / Trajetos; no other picture needs to change.
    - Depends on: tasks 2–4
    - Done when: `npx vitest run scripts/guide` passes; every **bold** label added to the guides is found by `grep -rn "<label>" src/i18n`; `git diff --stat docs/guide` shows `money.png` and `pt/money.png` changed.
    - Executor: sonnet
@@ -109,7 +109,7 @@ nothing new, these are ordinary records.
 - [ ] The journey form shows "Between cities" and "Around town" chip rows; with an around-town mode, From/To are plain text fields that don't change the zone (manual check in `npm run dev`).
 - [ ] A saved journey with an unknown mode (e.g. `'hovercraft'`) still opens and shows 🧭 Other (manual check, or existing `labelOf` behaviour unchanged).
 - [ ] Trip report counts rides apart (`report.test.ts`), and `readReport` keeps a valid `local` and drops a broken one.
-- [ ] The expense form offers 🚆 Journeys and 🚕 Getting around; the Money tab shows them as separate bars (`money.png` in the guide).
+- [ ] The expense form offers ✈️ Journeys and 🚕 Getting around; the Money tab shows them as separate bars (`money.png` in the guide).
 - [ ] Both languages have every new string (`npm run typecheck`).
 - [ ] `package.json` version bumped and changelog entries in both languages (`changelog.test.ts`).
 
