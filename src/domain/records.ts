@@ -165,6 +165,7 @@ const SPECS: { [T in RecordTable]: Record<string, { check: Check; required: bool
     split: required(split),
     payers: optional(split),
     transfer: optional(bool),
+    categoryPending: optional(bool),
     notes: optional(LONG),
   },
   exchanges: {

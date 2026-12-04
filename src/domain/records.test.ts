@@ -91,6 +91,15 @@ describe('checkRecord expenses payers', () => {
     expect(() => checkRecord('expenses', { ...expense, payers: { kind: 'equal', among: ['x'] } })).toThrow()
     expect(() => checkRecord('expenses', { ...expense, payers: 'ana' })).toThrow()
   })
+
+  it('accepts categoryPending true, false or absent', () => {
+    expect(() => checkRecord('expenses', { ...expense, categoryPending: true })).not.toThrow()
+    expect(() => checkRecord('expenses', { ...expense, categoryPending: false })).not.toThrow()
+    expect(() => checkRecord('expenses', expense)).not.toThrow()
+  })
+  it('rejects a categoryPending that is not a boolean', () => {
+    expect(() => checkRecord('expenses', { ...expense, categoryPending: 'yes' })).toThrow()
+  })
 })
 
 describe('checkRecord votes', () => {
