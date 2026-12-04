@@ -170,6 +170,11 @@ export interface Expense extends TripRecord {
   payers?: Split
   /** A payment between travellers to settle up rather than spending: `split` is the one recipient. */
   transfer?: boolean
+  /**
+   * Made from a cash count (the missing cash): its category is `other` until someone in the group picks
+   * one, which removes this. Older apps show an ordinary "other" expense and keep the field.
+   */
+  categoryPending?: boolean
   notes?: string
 }
 

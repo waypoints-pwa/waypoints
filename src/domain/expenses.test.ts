@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ANA, BO, CY, exchange, expense, T1 } from '../test/fixtures'
 import type { Expense, PaidWith } from '../db/types'
-import { awaitingCost, balances, cashLeft, exchangeRates, likelyPaidWith, mainPayer, paidWithOf, payersOf, parseAmount, paymentSplit, rateFinder, settleUp, sharesOf, totals, unconverted } from './expenses'
+import { awaitingCost, balances, cashCount, cashLeft, exchangeRates, likelyPaidWith, mainPayer, missingCashExpense, paidWithOf, payersOf, parseAmount, paymentSplit, rateFinder, settleUp, sharesOf, totals, unconverted } from './expenses'
 
 /** A trip in EUR, without exchanges unless given. */
 const inEuros = (exchanges = [exchange({ deletedAt: '2026-10-02T10:00:00.000Z' })]) => rateFinder('EUR', exchanges)
@@ -319,5 +319,52 @@ describe('paymentSplit', () => {
   it('adds up to the total spent', () => {
     const split = paymentSplit(list, rateOf, 'EUR')
     expect(split.card + split.cash + split.unsaid).toBeCloseTo(totals(list, rateOf).total, 10)
+  })
+})
+
+describe('cashCount', () => {
+  it('matches on equal and on a sub-cent difference', () => {
+    expect(cashCount(22_500, 22_500)).toEqual({ kind: 'match' })
+    expect(cashCount(10.004, 10)).toEqual({ kind: 'match' })
+  })
+
+  it('finds missing cash', () => {
+    expect(cashCount(22_500, 19_500)).toEqual({ kind: 'missing', amount: 3_000 })
+  })
+
+  it('finds more than expected', () => {
+    expect(cashCount(19_500, 21_500.5)).toEqual({ kind: 'extra', amount: 2_000.5 })
+  })
+
+  it('works with a negative expected amount', () => {
+    expect(cashCount(-500, -1_500)).toEqual({ kind: 'missing', amount: 1_000 })
+    expect(cashCount(-500, 0)).toEqual({ kind: 'extra', amount: 500 })
+  })
+})
+
+describe('missingCashExpense', () => {
+  const make = (travellerIds: string[]) => missingCashExpense({ currency: 'JPY', amount: 3_000, travellerIds, date: '2027-03-11', title: 'Missing cash' })
+
+  it('is paid by everyone equally for three travellers, so balances stay at 0', () => {
+    const input = make([ANA, BO, CY])
+    expect(input).toMatchObject({ title: 'Missing cash', amount: 3_000, currency: 'JPY', paidWith: 'cash', date: '2027-03-11', category: 'other', categoryPending: true, paidBy: ANA })
+    expect(input.split).toEqual({ kind: 'equal', among: [ANA, BO, CY] })
+    expect(input.payers).toEqual({ kind: 'equal', among: [ANA, BO, CY] })
+    const e = expense({ ...input })
+    expect([...sharesOf(e)].map(([, v]) => v)).toEqual([1_000, 1_000, 1_000])
+    expect([...payersOf(e)].map(([, v]) => v)).toEqual([1_000, 1_000, 1_000])
+    expect(nets(balances([e], rateFinder('EUR', [exchange()]), [ANA, BO, CY]))).toEqual({ [ANA]: 0, [BO]: 0, [CY]: 0 })
+  })
+
+  it('has no payers for one traveller', () => {
+    const input = make([BO])
+    expect(input.payers).toBeUndefined()
+    expect(input.paidBy).toBe(BO)
+    expect(input.split).toEqual({ kind: 'equal', among: [BO] })
+    expect(nets(balances([expense({ ...input })], rateFinder('EUR', [exchange()]), [BO]))).toEqual({ [BO]: 0 })
+  })
+
+  it('rounds the amount to cents', () => {
+    expect(missingCashExpense({ currency: 'JPY', amount: 12.3456, travellerIds: [ANA], date: '2027-03-11', title: 'x' }).amount).toBe(12.35)
   })
 })
