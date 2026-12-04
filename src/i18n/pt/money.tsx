@@ -52,6 +52,11 @@ export const money: Messages['money'] = {
   countRight: 'Está certo. 👍',
   countExtra: (amount) => <>Tens mais {amount} do que o esperado: uma despesa pode ter sido registada duas vezes, ou falta um câmbio.</>,
   missingCashTitle: 'Dinheiro em falta',
+  needsCategory: (n) => (n === 1 ? '1 despesa precisa de uma categoria.' : `${n} despesas precisam de uma categoria.`),
+  pickCategory: 'escolher categoria',
+  needsACategory: 'Precisa de uma categoria',
+  needsCategoryNotice: 'Qualquer pessoa do grupo a pode escolher.',
+  chooseCategory: 'Escolhe uma categoria.',
   exchangeFor: (amount, cost) => `${amount} por ${cost}`,
   ratesNote: 'O dinheiro converte-se à taxa que realmente obtiveste, comissões incluídas. Os pagamentos com cartão convertem-se ao que o banco cobrou.',
   pays: (from, to) => (

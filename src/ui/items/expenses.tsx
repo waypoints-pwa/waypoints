@@ -65,6 +65,7 @@ export function MoneyPage() {
   }
   const foreign = t.exchanges.length > 0 || t.expenses.some((e) => e.currency !== cur)
   const split = paymentSplit(t.expenses, t.rateOf, cur)
+  const needCategory = t.expenses.filter((e) => e.categoryPending && !e.transfer).length
 
   return (
     <>
@@ -77,6 +78,11 @@ export function MoneyPage() {
           </Link>
         </div>
         <p className="big-number">{fmtMoney(spent.total, cur)}</p>
+        {needCategory > 0 && (
+          <Notice kind="warn">
+            <span className="small">{m.money.needsCategory(needCategory)}</span>
+          </Notice>
+        )}
         {group && t.me && <p className="muted small">{m.money.yourPart(fmtMoney(bal.get(t.me.id)?.share ?? 0, cur))}</p>}
         {categories.length > 0 && (
           <div className="bars">
@@ -416,6 +422,7 @@ function ExpenseRow({ expense: e }: { expense: Expense }) {
             </span>
           )}
           {foreign && (waiting ? <span className="chip chip-must">{m.money.costPending}</span> : inTrip === undefined && <span className="chip chip-must">{m.money.noRateYet}</span>)}
+          {e.categoryPending && !e.transfer && <span className="chip chip-must">{m.money.pickCategory}</span>}
           {paidWith && <span className="muted small">{paidWith === 'cash' ? m.money.cash : m.money.card}</span>}
         </span>
       </Link>
@@ -466,7 +473,7 @@ function ExpenseForm({ existing, transfer, settle }: { existing?: Expense; trans
   const [gotText, setGotText] = useState('')
   const [costText, setCostText] = useState('')
   const [date, setDate] = useState(existing?.date ?? (tripPhase(trip, today).phase === 'past' ? trip.endDate : today))
-  const [category, setCategory] = useState<string>(existing?.category ?? 'food')
+  const [category, setCategory] = useState<string>(existing?.categoryPending ? '' : (existing?.category ?? 'food'))
   const [paidBy, setPaidBy] = useState(existing?.paidBy ?? defaultPayer)
   const [splitKind, setSplitKind] = useState<Split['kind']>(existing?.split.kind ?? 'equal')
   const [among, setAmong] = useState<Set<string>>(() => new Set(existing?.split.kind === 'equal' ? existing.split.among : ids))
@@ -515,6 +522,7 @@ function ExpenseForm({ existing, transfer, settle }: { existing?: Expense; trans
     if (!transfer && !title.trim()) return setError(m.money.whatWasItFor)
     if (amount === undefined || amount <= 0) return setError(m.money.enterAmount)
     if (!isDay(date)) return setError(m.money.chooseDay)
+    if (!transfer && !category) return setError(m.money.chooseCategory)
     if (card && chargedText.trim() && !(cardRate && cardRate <= 1e9)) return setError(m.money.checkBankCharge(trip.currency))
     if (newExchange && Boolean(gotText.trim()) !== Boolean(costText.trim())) {
       return setError(m.money.fillInBoth)
@@ -563,6 +571,8 @@ function ExpenseForm({ existing, transfer, settle }: { existing?: Expense; trans
       paidWith: convertsAsBefore ? existing.paidWith : paidWith,
       date,
       category: (transfer ? 'other' : category) as ExpenseCategory,
+      // Picking a category is what clears the reminder.
+      ...(existing?.categoryPending ? { categoryPending: undefined } : {}),
       paidBy: savedPayer,
       payers,
       split,
@@ -855,9 +865,19 @@ export function ExpensePage() {
   const paidWith = paidWithOf(e, cur)
   return (
     <article className="stack">
-      <DetailHead emoji={e.transfer ? '🤝' : label.emoji} title={expenseTitle(e)} subtitle={e.transfer ? m.money.settleUpPayment : label.label} />
+      <DetailHead emoji={e.transfer ? '🤝' : label.emoji} title={expenseTitle(e)} subtitle={e.transfer ? m.money.settleUpPayment : e.categoryPending ? m.money.needsACategory : label.label} />
       <section className="card">
         <p className="big-number">{fmtMoney(e.amount, e.currency)}</p>
+        {e.categoryPending && !e.transfer && (
+          <Notice kind="warn">
+            <span className="small">
+              {m.money.needsCategoryNotice}{' '}
+              <Link className="link" to={tripPath(t.trip.id, 'expenses', e.id, 'edit')}>
+                {m.common.edit}
+              </Link>
+            </span>
+          </Notice>
+        )}
         {foreign &&
           (awaitingCost(e, cur) ? (
             <Notice kind="warn">

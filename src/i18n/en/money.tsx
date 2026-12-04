@@ -51,6 +51,11 @@ export const money = {
   countRight: "That's right. 👍",
   countExtra: (amount: ReactNode) => <>You have {amount} more than expected: an expense may have been noted twice, or an exchange is missing.</>,
   missingCashTitle: 'Missing cash',
+  needsCategory: (n: number): string => `${plural(n, 'expense')} ${n === 1 ? 'needs' : 'need'} a category.`,
+  pickCategory: 'pick a category',
+  needsACategory: 'Needs a category',
+  needsCategoryNotice: 'Anyone in the group can choose it.',
+  chooseCategory: 'Choose a category.',
   exchangeFor: (amount: string, cost: string): string => `${amount} for ${cost}`,
   ratesNote: 'Cash converts at the rate you actually got, fees included. Card payments convert at what the bank charged.',
   pays: (from: ReactNode, to: ReactNode) => (
