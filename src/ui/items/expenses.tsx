@@ -5,10 +5,12 @@ import type { Expense, ExpenseCategory, PaidWith, Split } from '../../db/types'
 import {
   awaitingCost,
   balances,
+  cashCount,
   cashLeft,
   exchangeRates,
   likelyPaidWith,
   mainPayer,
+  missingCashExpense,
   paidWithOf,
   parseAmount,
   paymentSplit,
@@ -203,6 +205,8 @@ function RatesCard() {
   const waiting = unconverted(t.expenses, t.rateOf).filter((e) => !awaitingCost(e, trip.currency))
   const missing = [...new Set(waiting.map((e) => e.currency))]
   const exchanges = [...t.exchanges].sort((a, b) => b.date.localeCompare(a.date))
+  // One currency's count form is open at a time.
+  const [counting, setCounting] = useState<string>()
   return (
     <section className="card">
       <div className="section-head">
@@ -233,17 +237,26 @@ function RatesCard() {
           <span className="muted small">{count > 1 ? m.money.averageOf(count) : m.money.whatYouGot}</span>
         </p>
       ))}
-      {[...left].map(([currency, amount]) =>
-        Math.round(amount * 100) < 0 ? (
-          <p key={currency} className="notice notice-warn small">
-            {m.money.cashLeftMissing(<span className="money">−{fmtMoney(-amount, currency)}</span>)}
-          </p>
-        ) : (
-          <p key={currency} className="small">
-            {m.money.cashLeft(<strong className="money">{fmtMoney(Math.max(amount, 0), currency)}</strong>)}
-          </p>
-        ),
-      )}
+      {[...left].map(([currency, amount]) => (
+        <div key={currency}>
+          {Math.round(amount * 100) < 0 ? (
+            <p className="notice notice-warn small">
+              {m.money.cashLeftMissing(<span className="money">−{fmtMoney(-amount, currency)}</span>)}
+            </p>
+          ) : (
+            <p className="small">
+              {m.money.cashLeft(<strong className="money">{fmtMoney(Math.max(amount, 0), currency)}</strong>)}
+            </p>
+          )}
+          {counting === currency ? (
+            <CountForm currency={currency} expected={amount} onDone={() => setCounting(undefined)} />
+          ) : (
+            <button type="button" className="btn btn-small" onClick={() => setCounting(currency)}>
+              {m.money.count}
+            </button>
+          )}
+        </div>
+      ))}
       {exchanges.length > 0 && (
         <ul className="history">
           {exchanges.map((x) => (
@@ -261,6 +274,87 @@ function RatesCard() {
       )}
       <p className="muted small">{m.money.ratesNote}</p>
     </section>
+  )
+}
+
+/** Counting the cash in one currency: what's missing becomes a group expense, nothing else is saved. */
+function CountForm({ currency, expected, onDone }: { currency: string; expected: number; onDone: () => void }) {
+  const t = useTrip()
+  const { trip } = t
+  const today = useToday()
+  const [text, setText] = useState('')
+  const [result, setResult] = useState<ReturnType<typeof cashCount>>()
+  const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
+
+  const check = () => {
+    const counted = parseAmount(text)
+    if (counted === undefined) {
+      setResult(undefined)
+      return setError(m.money.enterAmount)
+    }
+    setError(undefined)
+    setResult(cashCount(expected, counted))
+  }
+  const addExpense = async () => {
+    if (result?.kind !== 'missing') return
+    setBusy(true)
+    try {
+      await saveRecord(
+        'expenses',
+        trip.id,
+        missingCashExpense({
+          currency,
+          amount: result.amount,
+          travellerIds: t.travellers.map((x) => x.id),
+          date: tripPhase(trip, today).phase === 'past' ? trip.endDate : today,
+          title: m.money.missingCashTitle,
+        }),
+      )
+      onDone()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="stack">
+      <Field label={m.money.countQuestion}>
+        <input
+          className="input input-amount"
+          inputMode="decimal"
+          value={text}
+          onChange={(e) => {
+            setText(e.target.value)
+            setResult(undefined)
+            setError(undefined)
+          }}
+        />
+      </Field>
+      {error && <Notice kind="error">{error}</Notice>}
+      {result?.kind === 'match' && <Notice kind="ok">{m.money.countRight}</Notice>}
+      {result?.kind === 'extra' && (
+        <Notice kind="warn">
+          <span className="small">{m.money.countExtra(<span className="money">{fmtMoney(result.amount, currency)}</span>)}</span>
+        </Notice>
+      )}
+      {result?.kind === 'missing' && (
+        <>
+          <p className="small">{m.money.countMissing(<strong className="money">{fmtMoney(result.amount, currency)}</strong>)}</p>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void addExpense()}>
+            {m.money.countAddExpense}
+          </button>
+        </>
+      )}
+      <div className="row">
+        <button type="button" className="btn btn-small" onClick={check}>
+          {m.money.countCheck}
+        </button>
+        <button type="button" className="btn btn-small" onClick={onDone}>
+          {m.common.cancel}
+        </button>
+      </div>
+    </div>
   )
 }
 
