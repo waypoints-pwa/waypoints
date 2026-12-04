@@ -1,7 +1,7 @@
 # Count the cash
 
 Status: ready
-Issue: <issue link>
+Issue: https://github.com/waypoints-pwa/waypoints/issues/112
 Builds after: none
 
 ## Problem
