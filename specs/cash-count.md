@@ -1,6 +1,6 @@
 # Count the cash
 
-Status: ready
+Status: building
 Issue: https://github.com/waypoints-pwa/waypoints/issues/112
 Builds after: none
 
