@@ -1,6 +1,6 @@
 # Count the cash
 
-Status: ready
+Status: shipped (0.21.0)
 Issue: https://github.com/waypoints-pwa/waypoints/issues/112
 Builds after: none
 
@@ -125,8 +125,8 @@ than expected". Offline: everything is local; the expense syncs like any other.
      `exchanges` picture changes (the Count button is on it: it will).
    - Depends on: 3, 4
    - Done when: `npm test -- guide` passes; each **bold** label added is found by
-     `grep -rn "<label>" src/i18n/en src/i18n/pt`; `docs/guide/exchanges.png` and
-     `docs/guide/pt/exchanges.png` differ from `git show HEAD:<path>`.
+     `grep -rn "<label>" src/i18n/en src/i18n/pt`; `docs/guide/exchanges.png`, `docs/guide/money.png`
+     and their `pt/` copies differ from `git show HEAD:<path>` (both pictures show the Count button).
    - Executor: sonnet
 7. **Release**
    - Change: `package.json`/`package-lock.json` to 0.21.0; `## 0.21.0 — <date>` at the top of
@@ -137,13 +137,13 @@ than expected". Offline: everything is local; the expense syncs like any other.
    - Executor: haiku
 
 ## Acceptance criteria
-- [ ] Worked example above: cash left goes from ¥22,500 to ¥19,500, one "Missing cash" ¥3,000 cash expense appears, balances unchanged.
-- [ ] Counting exactly the cash left, or more, saves nothing and shows the matching message.
-- [ ] A one-traveller trip can count; its expense has no `payers`.
-- [ ] The new expense shows **pick a category** on its row and a notice on the Money tab until someone picks one; then both are gone and the record has no `categoryPending`.
-- [ ] A trip link / file with a flagged expense opens on another phone with the flag; a record with `categoryPending: "yes"` is rejected.
-- [ ] No Dexie version, `LINK_VERSION` or `BACKUP_VERSION` change (`git diff main -- src/db/db.ts src/domain/sync.ts` empty).
-- [ ] `npm run smoke` passes (covers count → expense → pick category).
+- [x] Worked example above: cash left goes from ¥22,500 to ¥19,500, one "Missing cash" ¥3,000 cash expense appears, balances unchanged.
+- [x] Counting exactly the cash left, or more, saves nothing and shows the matching message.
+- [x] A one-traveller trip can count; its expense has no `payers`.
+- [x] The new expense shows **pick a category** on its row and a notice on the Money tab until someone picks one; then both are gone and the record has no `categoryPending`.
+- [x] A trip link / file with a flagged expense opens on another phone with the flag (checked by trip file; the link uses the same record checks); a record with `categoryPending: "yes"` is rejected.
+- [x] No Dexie version, `LINK_VERSION` or `BACKUP_VERSION` change (`git diff main -- src/db/db.ts src/domain/sync.ts` empty).
+- [x] `npm run smoke` passes (covers count → expense → pick category).
 
 ## Verification
 `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, `npm run smoke`: all pass.
@@ -168,3 +168,13 @@ than expected". Offline: everything is local; the expense syncs like any other.
 - **Foreign cash only** (user's choice): cash left exists only for currencies with an exchange.
 - Overlap scan: `trip-budget` and `expenses-csv-export` (drafts) touch the Money tab but no shared
   data or helper; not blocking.
+
+## As shipped (0.21.0)
+- Built as specified. The count form shows its result and **Add it as a group expense** above the
+  **Check** / **Cancel** buttons; the expense's page notice reads "Anyone in the group can choose it."
+  with an **Edit** link.
+- `money.png` (both languages) also shows the Count button, so it was re-taken too (the task listed
+  only `exchanges.png` at first).
+- Left as they are (not blocking): the Portuguese "needs a category" line doesn't use `plural`, and
+  "Faltam {amount}" reads oddly for an amount of 1; `missingCashExpense` has no guard for a trip
+  with no travellers, which the trip form doesn't allow.

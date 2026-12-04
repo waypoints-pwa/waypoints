@@ -210,6 +210,12 @@ Com vários câmbios, as taxas fazem média.
 
 Em cada moeda estrangeira vês também o **dinheiro que sobra**: o que trocaste, menos o que gastaste em dinheiro.
 
+Há sempre algum dinheiro que fica por registar. Toca em **Contar** por baixo de uma linha de dinheiro que sobra,
+escreve quanto tens mesmo e toca em **Verificar**. Se faltar algum, **Adicionar como despesa do grupo** guarda-o
+como "Dinheiro em falta", dividido por igual, por isso ninguém fica a dever a ninguém e o dinheiro que sobra
+fica igual à tua contagem. Se tiveres mais do que o esperado, és só avisado e nada é guardado. A nova despesa
+mostra **escolher categoria**: qualquer pessoa do grupo a pode abrir, tocar em **Editar** e escolher uma.
+
 ### Custo pendente
 
 Um pagamento com cartão usa o que o teu banco cobrou, que talvez ainda não vejas. Guarda a despesa sem o

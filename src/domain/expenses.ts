@@ -1,4 +1,4 @@
-import type { Day, Exchange, Expense, PaidWith } from '../db/types.ts'
+import type { Day, Exchange, Expense, PaidWith, Split, TripRecord } from '../db/types.ts'
 
 /*
  * Shared expenses, Splitwise-style but offline. Expenses can be in any currency. Cash converts to the
@@ -245,4 +245,39 @@ export function parseAmount(text: string): number | undefined {
   if (!/^(\d+\.?\d*|\.\d+)$/.test(cleaned)) return undefined
   const value = Number(cleaned)
   return Number.isFinite(value) ? value : undefined
+}
+
+/** What a cash count says against the cash left, compared in whole cents. `amount` is positive. */
+export function cashCount(expected: number, counted: number): { kind: 'missing' | 'extra'; amount: number } | { kind: 'match' } {
+  const diff = Math.round(expected * 100) - Math.round(counted * 100)
+  if (diff === 0) return { kind: 'match' }
+  return { kind: diff > 0 ? 'missing' : 'extra', amount: Math.abs(diff) / 100 }
+}
+
+/**
+ * The expense for cash that went missing: no one owes anyone, every traveller pays their own equal
+ * share. Its category is picked later (`categoryPending`).
+ */
+export function missingCashExpense(args: {
+  currency: string
+  amount: number
+  travellerIds: string[]
+  date: Day
+  title: string
+}): Omit<Expense, keyof TripRecord> {
+  const ids = [...new Set(args.travellerIds)]
+  const split: Split = { kind: 'equal', among: ids }
+  const base = {
+    title: args.title,
+    amount: Math.round(args.amount * 100) / 100,
+    currency: args.currency,
+    paidWith: 'cash' as const,
+    date: args.date,
+    category: 'other' as const,
+    split,
+    categoryPending: true,
+  }
+  if (ids.length < 2) return { ...base, paidBy: ids[0] }
+  const payers: Split = { kind: 'equal', among: ids }
+  return { ...base, payers, paidBy: mainPayer(payersOf({ amount: base.amount, paidBy: ids[0], payers })) }
 }

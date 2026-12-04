@@ -210,6 +210,12 @@ With several exchanges, the rates are averaged.
 
 Under each foreign currency you also see the **cash left**: what you changed, minus what you spent in cash.
 
+Some cash always goes unnoted. Tap **Count** under a cash left line, type how much you really have and tap
+**Check**. If some is missing, **Add it as a group expense** saves it as "Missing cash", split equally, so
+nobody owes anyone and cash left matches your count. If you have more than expected, you're only told, and
+nothing is saved. The new expense shows **pick a category**: anyone in the group can open it, tap **Edit**
+and choose one.
+
 ### Cost pending
 
 A card payment uses what your bank charged, which you may not see yet. Save the expense without the

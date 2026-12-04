@@ -9,6 +9,10 @@ Write for people who use the app, not for developers.
 Every entry is also in CHANGELOG.pt.md, in Portuguese, with the same heading (a test enforces it).
 -->
 
+## 0.21.0 — 2026-12-04
+
+Count the cash you have in a foreign currency: tap **Count** on a **Cash left** line under Exchange rates and type how much is in your wallet. If some is missing, **Add it as a group expense** notes it as a cash expense that everyone shares equally, and anyone in the group can pick its category: until then the Money tab asks for one.
+
 ## 0.20.1 — 2026-12-02
 
 The **Journeys** expense category has a plane ✈️ instead of a train.

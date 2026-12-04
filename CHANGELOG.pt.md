@@ -8,6 +8,10 @@ o mesmo número de parágrafos, marcadores, **negritos** e `códigos`. Um teste 
 ficheiros correspondem. Escreve para quem usa a app, não para programadores.
 -->
 
+## 0.21.0 — 2026-12-04
+
+Conta o dinheiro que tens numa moeda estrangeira: toca em **Contar** numa linha **Dinheiro que sobra** em Taxas de câmbio e escreve quanto tens na carteira. Se faltar algum, **Adicionar como despesa do grupo** regista-o como despesa em dinheiro que todos partilham por igual, e qualquer pessoa do grupo pode escolher a sua categoria: até lá, o separador Dinheiro pede que se escolha uma.
+
 ## 0.20.1 — 2026-12-02
 
 A categoria de despesas **Trajetos** tem um avião ✈️ em vez de um comboio.
