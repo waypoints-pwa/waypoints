@@ -241,6 +241,11 @@ Uma foto pode pertencer a uma das cidades da viagem: escolhe-a em **Pertence a**
 
 Para eliminar vários, toca em **Selecionar**, marca-os e toca em **Eliminar**. **Selecionar tudo** marca tudo o que está à vista.
 
+Para guardar fotos no teu telemóvel, toca em **📥 Guardar no telemóvel** na vista de Fotos (todas as fotos da viagem) ou numa página
+**Ver todas** (as fotos dessa página), ou marca algumas e toca em **📥 Guardar**. Vão para a galeria através da folha de partilha, 20 de cada vez.
+**Deixar de fora as … que eu adicionei** (marcado) salta as tuas fotos, que já estão na tua galeria. As fotos que só estão no
+servidor são descarregadas primeiro. Cada uma mantém a data em que foi tirada.
+
 <img src="docs/guide/pt/documents.png" alt="O separador Ficheiros em Documentos, com os documentos da viagem inteira por cima dos de um trajeto" width="300">
 
 <img src="docs/guide/pt/photos.png" alt="O separador Ficheiros em Fotos, sob o título Atividades, com uma secção para cada item: a visita ao Templo Senso-ji com duas fotos e o teamLab com uma" width="300">
