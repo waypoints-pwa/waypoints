@@ -30,6 +30,20 @@ export async function shareFile(blob: Blob, name: string): Promise<void> {
   downloadBlob(blob, name)
 }
 
+/** Several files in the share sheet (nothing else, so iPhone offers Save Images), or downloaded where there's none. */
+export async function shareFiles(files: File[]): Promise<'shared' | 'downloaded' | 'cancelled' | 'failed'> {
+  if (navigator.canShare?.({ files })) {
+    try {
+      await navigator.share({ files })
+      return 'shared'
+    } catch (err) {
+      return (err as Error).name === 'AbortError' ? 'cancelled' : 'failed'
+    }
+  }
+  for (const f of files) downloadBlob(f, f.name)
+  return 'downloaded'
+}
+
 /** Opens a file the phone can show by itself (a PDF, an image) in a new tab. */
 export function openFile(blob: Blob) {
   const url = URL.createObjectURL(blob)
