@@ -1,6 +1,6 @@
 # Save photos to the phone
 
-Status: building
+Status: shipped (0.22.0)
 Issue: https://github.com/waypoints-pwa/waypoints/issues/116
 Builds after: none
 
@@ -295,3 +295,19 @@ unit, integration and smoke tests among them. Then the iPhone check above.
 - Overlap scan: no unshipped spec touches `src/lib/shareSheet.ts`, `SelectBar`, the photo pages or
   `exif.ts` (`expenses-csv-export` only mentions `shareSheet.ts` as a pattern). `photos-already-in-trip`
   builds after this one (same component file, guide section and screenshots).
+- As built:
+  - Closing the sheet (Cancel, Done, or leaving the page) stops getting photos ready: no further photo is
+    fetched and no further batch starts. A download already under way finishes (`fetchFull` is unchanged).
+  - The "only on the server" line waits for the phone's list of files, so it never shows a wrong count
+    while the sheet opens. Switching the Files tab to Documents closes an open sheet.
+  - Only `select.png` (both languages) was taken again: `photos.png` is scrolled past the new button, and
+    the other pictures changed only in rendering on the build machine, so they were kept. The two new
+    ones have that machine's fonts and emoji: take them again where the others were made, for one look.
+  - The guide and the changelogs write the label as **Leave out the … I added** (the number left out).
+  - With every photo yours and the box ticked, the title reads "Save 0 photos to this phone" above
+    "All of them are yours: untick to save them.", as specced.
+  - Checked in the running app (Playwright, 40 checks): the buttons and where they show; mine left out;
+    the "only on the server" line and a photo that can't be fetched; downloads with their dates; the
+    select bar's **📥 Save**; Cancel; switching views; and, with a simulated share sheet, cancelled and
+    failed shares and 22 photos in parts of 20 and 2, shared as files only. Portuguese and dark mode fit
+    360 px.
