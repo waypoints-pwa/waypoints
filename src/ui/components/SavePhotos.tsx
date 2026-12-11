@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { m } from '../../i18n'
 import type { Attachment } from '../../db/types'
 import { inBatches, photoToSave, SAVE_BATCH } from '../../lib/savePhotos'
@@ -26,28 +26,45 @@ export function SavePhotosSheet({ photos, onClose }: { photos: Attachment[]; onC
   const [failed, setFailed] = useState(0)
   const [shareFailed, setShareFailed] = useState(false)
 
-  const remote = toSave.filter((a) => !files?.get(a.id)?.blob)
+  const remote = files ? toSave.filter((a) => !files.get(a.id)?.blob) : []
   const remoteSize = remote.reduce((sum, a) => sum + a.size, 0)
+
+  // Set once the sheet is closed (Cancel or unmount): `prepare` then stops fetching and updating state.
+  const closed = useRef(false)
+  useEffect(() => {
+    closed.current = false
+    return () => {
+      closed.current = true
+    }
+  }, [])
+  const close = () => {
+    closed.current = true
+    onClose()
+  }
 
   // Gets the photos of batch `i` ready, skipping a batch where none could be had.
   const prepare = async (i: number, savedSoFar: number, failedSoFar: number) => {
     let failures = failedSoFar
     for (let b = i; b < batches.length; b++) {
+      if (closed.current) return
       setBatch(b)
       setStep('preparing')
-      const files: File[] = []
+      const got: File[] = []
       for (const a of batches[b]!) {
+        if (closed.current) return
         const file = await photoToSave(a)
-        if (file) files.push(file)
+        if (file) got.push(file)
         else failures++
       }
+      if (closed.current) return
       setFailed(failures)
-      if (files.length > 0) {
-        setReady(files)
+      if (got.length > 0) {
+        setReady(got)
         setStep('ready')
         return
       }
     }
+    if (closed.current) return
     setSaved(savedSoFar)
     setStep('done')
   }
@@ -85,7 +102,7 @@ export function SavePhotosSheet({ photos, onClose }: { photos: Attachment[]; onC
           )}
           {remote.length > 0 && <p className="small muted">{m.files.fromServerFirst(remote.length, fmtBytes(remoteSize))}</p>}
           <div className="row">
-            <button type="button" className="btn btn-small btn-ghost" onClick={onClose}>
+            <button type="button" className="btn btn-small btn-ghost" onClick={close}>
               {m.common.cancel}
             </button>
             <button type="button" className="btn btn-small btn-primary" disabled={toSave.length === 0} onClick={() => void prepare(0, 0, 0)}>
@@ -98,7 +115,7 @@ export function SavePhotosSheet({ photos, onClose }: { photos: Attachment[]; onC
         <>
           <p>{m.files.gettingReady(from, to)}</p>
           <div className="row">
-            <button type="button" className="btn btn-small btn-ghost" onClick={onClose}>
+            <button type="button" className="btn btn-small btn-ghost" onClick={close}>
               {m.common.cancel}
             </button>
           </div>
@@ -113,7 +130,7 @@ export function SavePhotosSheet({ photos, onClose }: { photos: Attachment[]; onC
           {batches.length > 1 && <p className="small muted">{m.files.part(batch + 1, batches.length)}</p>}
           {shareFailed && <Notice kind="error">{m.files.shareFailed}</Notice>}
           <div className="row">
-            <button type="button" className="btn btn-small btn-ghost" onClick={onClose}>
+            <button type="button" className="btn btn-small btn-ghost" onClick={close}>
               {m.common.cancel}
             </button>
           </div>
@@ -124,7 +141,7 @@ export function SavePhotosSheet({ photos, onClose }: { photos: Attachment[]; onC
           {saved > 0 && <Notice kind="ok">{m.files.savedPhotos(saved)}</Notice>}
           {failed > 0 && <Notice kind="error">{m.files.couldntSave(failed)}</Notice>}
           <div className="row">
-            <button type="button" className="btn btn-small btn-primary" onClick={onClose}>
+            <button type="button" className="btn btn-small btn-primary" onClick={close}>
               {m.common.done}
             </button>
           </div>
