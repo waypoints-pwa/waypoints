@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
+import type { Attachment } from '../../db/types'
 import { ATTACHABLE_TABLES } from '../../db/types'
 import { fold } from '../../domain/places'
 import { m } from '../../i18n'
 import { attachableItems, bookingOf, cityOf, ownerFinder, tripCityList, tripPhotos } from '../attachments'
 import { Notice } from '../components/bits'
+import { SavePhotosSheet } from '../components/SavePhotos'
 import { PhotosByDay, SelectBar, useSelection } from '../components/Attachments'
 import { FILE_GROUPS, isFileGroup } from '../fileGroups'
 import { ItemGone } from '../items/common'
@@ -16,6 +18,7 @@ export function PhotoGroupPage() {
   const { group } = useParams()
   const selection = useSelection()
   const [deleted, setDeleted] = useState<string>()
+  const [saving, setSaving] = useState<Attachment[]>()
   const back = tripPath(t.trip.id, 'photos') + '?view=photos'
   if (!isFileGroup(group)) return <ItemGone backTo={back} />
   const ownerOf = ownerFinder(t)
@@ -35,22 +38,28 @@ export function PhotoGroupPage() {
         <>
           <div className="row spread">
             <p className="muted small">{m.files.photoCount(photos.length)}</p>
-            {!selection.active && (
-              <button
-                type="button"
-                className="btn btn-small"
-                onClick={() => {
-                  setDeleted(undefined)
-                  selection.start()
-                }}
-              >
-                {m.common.select}
-              </button>
+            {!selection.active && !saving && (
+              <div className="row">
+                <button type="button" className="btn btn-small" onClick={() => setSaving(photos)}>
+                  {m.files.saveToPhone}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-small"
+                  onClick={() => {
+                    setDeleted(undefined)
+                    selection.start()
+                  }}
+                >
+                  {m.common.select}
+                </button>
+              </div>
             )}
           </div>
           {deleted && <Notice kind="ok">{deleted}</Notice>}
           <PhotosByDay photos={photos} selection={selection} />
-          {selection.active && <SelectBar shown={photos} noun="photo" selection={selection} onDeleted={(n) => setDeleted(m.files.deletedNotice.photo(n))} />}
+          {selection.active && <SelectBar shown={photos} noun="photo" selection={selection} onDeleted={(n) => setDeleted(m.files.deletedNotice.photo(n))} onSave={setSaving} />}
+          {saving && <SavePhotosSheet photos={saving} onClose={() => setSaving(undefined)} />}
         </>
       )}
     </>
@@ -63,6 +72,7 @@ export function PhotoItemPage() {
   const { group, itemId } = useParams()
   const selection = useSelection()
   const [deleted, setDeleted] = useState<string>()
+  const [saving, setSaving] = useState<Attachment[]>()
   const back = tripPath(t.trip.id, 'photos') + '?view=photos'
   const ownerOf = ownerFinder(t)
   const isTable = (ATTACHABLE_TABLES as readonly string[]).includes(group ?? '')
@@ -104,22 +114,28 @@ export function PhotoItemPage() {
         <>
           <div className="row spread">
             <p className="muted small">{m.files.photoCount(photos.length)}</p>
-            {!selection.active && (
-              <button
-                type="button"
-                className="btn btn-small"
-                onClick={() => {
-                  setDeleted(undefined)
-                  selection.start()
-                }}
-              >
-                {m.common.select}
-              </button>
+            {!selection.active && !saving && (
+              <div className="row">
+                <button type="button" className="btn btn-small" onClick={() => setSaving(photos)}>
+                  {m.files.saveToPhone}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-small"
+                  onClick={() => {
+                    setDeleted(undefined)
+                    selection.start()
+                  }}
+                >
+                  {m.common.select}
+                </button>
+              </div>
             )}
           </div>
           {deleted && <Notice kind="ok">{deleted}</Notice>}
           <PhotosByDay photos={photos} selection={selection} />
-          {selection.active && <SelectBar shown={photos} noun="photo" selection={selection} onDeleted={(n) => setDeleted(m.files.deletedNotice.photo(n))} />}
+          {selection.active && <SelectBar shown={photos} noun="photo" selection={selection} onDeleted={(n) => setDeleted(m.files.deletedNotice.photo(n))} onSave={setSaving} />}
+          {saving && <SavePhotosSheet photos={saving} onClose={() => setSaving(undefined)} />}
         </>
       )}
     </>

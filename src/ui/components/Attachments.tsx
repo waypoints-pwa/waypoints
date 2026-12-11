@@ -137,11 +137,13 @@ export function SelectBar({
   noun,
   selection,
   onDeleted,
+  onSave,
 }: {
   shown: Attachment[]
   noun: 'photo' | 'document'
   selection: Selection
   onDeleted: (n: number) => void
+  onSave?: (picked: Attachment[]) => void
 }) {
   const t = useTrip()
   const ownerOf = ownerFinder(t)
@@ -162,6 +164,19 @@ export function SelectBar({
       <button type="button" className="btn btn-small" onClick={() => selection.setAll(shown.map((a) => a.id))}>
         {m.files.selectAll}
       </button>
+      {onSave && (
+        <button
+          type="button"
+          className="btn btn-small"
+          disabled={n === 0}
+          onClick={() => {
+            onSave(picked)
+            selection.stop()
+          }}
+        >
+          {m.files.saveSelected}
+        </button>
+      )}
       <button type="button" className="btn btn-small btn-danger" disabled={n === 0} onClick={() => void onDelete()}>
         {m.common.delete}
       </button>
