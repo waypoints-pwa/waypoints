@@ -34,6 +34,7 @@ export function PhotosPage() {
   const noun = view === 'documents' ? ('document' as const) : ('photo' as const)
   const switchView = (next: Record<string, string>) => {
     selection.stop()
+    setSaving(undefined)
     setDeleted(undefined)
     setParams(next, { replace: true })
   }
