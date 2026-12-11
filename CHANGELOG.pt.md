@@ -8,6 +8,10 @@ o mesmo número de parágrafos, marcadores, **negritos** e `códigos`. Um teste 
 ficheiros correspondem. Escreve para quem usa a app, não para programadores.
 -->
 
+## 0.22.0 — 2026-12-11
+
+**📥 Guardar no telemóvel** na vista de Fotos do separador Ficheiros, nas páginas Ver todas e nas fotos selecionadas (**📥 Guardar** na barra de seleção) guarda as fotos na galeria do telemóvel através da folha de partilha, 20 de cada vez. As tuas fotos ficam de fora, a menos que desmarques **Deixar de fora as … que eu adicionei**, e cada foto mantém a data em que foi tirada.
+
 ## 0.21.0 — 2026-12-04
 
 Conta o dinheiro que tens numa moeda estrangeira: toca em **Contar** numa linha **Dinheiro que sobra** em Taxas de câmbio e escreve quanto tens na carteira. Se faltar algum, **Adicionar como despesa do grupo** regista-o como despesa em dinheiro que todos partilham por igual, e qualquer pessoa do grupo pode escolher a sua categoria: até lá, o separador Dinheiro pede que se escolha uma.

@@ -9,6 +9,10 @@ Write for people who use the app, not for developers.
 Every entry is also in CHANGELOG.pt.md, in Portuguese, with the same heading (a test enforces it).
 -->
 
+## 0.22.0 — 2026-12-11
+
+**📥 Save to phone** on the Files tab's Photos view, on See all pages and for selected photos (**📥 Save** in the select bar) saves photos to the phone's gallery through the share sheet, 20 at a time. Your own photos are left out unless you untick **Leave out the … I added**, and each photo keeps the date it was taken.
+
 ## 0.21.0 — 2026-12-04
 
 Count the cash you have in a foreign currency: tap **Count** on a **Cash left** line under Exchange rates and type how much is in your wallet. If some is missing, **Add it as a group expense** notes it as a cash expense that everyone shares equally, and anyone in the group can pick its category: until then the Money tab asks for one.
