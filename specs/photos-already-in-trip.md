@@ -1,7 +1,7 @@
 # Photos already in the trip
 
 Status: ready
-Issue: (set at hand-over)
+Issue: https://github.com/waypoints-pwa/waypoints/issues/117
 Builds after: save-photos-to-phone
 
 ## Problem

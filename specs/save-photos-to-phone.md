@@ -1,7 +1,7 @@
 # Save photos to the phone
 
 Status: ready
-Issue: (set at hand-over)
+Issue: https://github.com/waypoints-pwa/waypoints/issues/116
 Builds after: none
 
 ## Problem
