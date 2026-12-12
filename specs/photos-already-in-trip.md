@@ -1,6 +1,6 @@
 # Photos already in the trip
 
-Status: ready
+Status: building
 Issue: https://github.com/waypoints-pwa/waypoints/issues/117
 Builds after: save-photos-to-phone
 
@@ -73,13 +73,13 @@ own photos are measured once and remembered while the app is open.
   eight flat test pictures of the screenshot script: 11 to 35 bits apart, but colours at least 30 apart.
 
 ## Context for implementers
-- `src/ui/components/Attachments.tsx:306` `AddAttachments`: `pick(kind, list)`, `add()`, the panel
+- `src/ui/components/Attachments.tsx:321` `AddAttachments`: `pick(kind, list)`, `add()`, the panel
   (`picked`, `progress`, `result`). `PhotoTile` (line 39) with a `select` prop renders a button tile with
   the ✓ check and `selected` outline: reuse it for the match tiles.
 - `src/ui/attachments.ts`: `isPhoto`, `useTripFiles`, `stateFinder`. `src/db/db.ts` `db.files`
   (`StoredFile`: `blob`, `thumb`).
 - `src/lib/files.ts`: `draw()` (the canvas pattern; not exported); `preparePhoto` must not change.
-- `src/index.css:489` `.photo-grid`.
+- `src/index.css:497` `.photo-grid`.
 - `e2e/fixtures.ts`: `test`, `expect`, `importDemoTrip`, `dismissNotices`. `scripts/guide/screenshots.ts:70-87`
   makes JPEG photos from a page screenshot.
 - `scripts/guide/screenshots.ts:121-152`: adds `photoFiles` (4 pictures) to the whole trip, then
