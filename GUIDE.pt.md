@@ -120,6 +120,8 @@ cartão de embarque, um recibo.
   ninguém, e podes partilhá-lo mais tarde.
 - As fotos ficam mais pequenas quando as adicionas, o que também apaga o sítio onde foram tiradas. Os originais
   ficam na galeria do teu telemóvel.
+- Com **📷 Adicionar fotos** podes escolher um dia inteiro (ou mais) na galeria. As fotos que já estão na viagem
+  são encontradas, mesmo cópias enviadas por chat, e ficam de fora. Toca numa para a adicionares na mesma.
 - Os links e os ficheiros de viagem não levam fotos nem documentos. Só se partilham através de um servidor de sincronização
   (vê a [secção 7](#7-partilhar-com-o-grupo)).
 
