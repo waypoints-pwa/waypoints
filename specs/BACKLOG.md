@@ -28,6 +28,8 @@ Specced ideas live in their own files in this folder. Shipped features are in `C
   that shows what changed.
 - Reviews: notes private to your phone; photos in a review.
 - Sharing: send only what changed since the last link (risky; keep the full link as default).
+- Photos already in the trip: also find pictures made of smooth gradients (fog, sky, blur), which the
+  fingerprint misses. A dead zone around the margin was tried (`specs/photos-already-in-trip.md`, As built).
 - Sync server: "who changed what" history; admin view of all trips; renaming a member.
 - Quality: the browser check exists (`npm run smoke`, in the repo and CI) with two phones, share and merge;
   calendar export is still to add.
@@ -37,6 +39,8 @@ Specced ideas live in their own files in this folder. Shipped features are in `C
 ### Manual checks, not features
 - `window.print()` in the iPhone Home Screen app (the file is the fallback).
 - Opening PDFs in the iPhone Home Screen app.
+- Photos already in the trip, on an iPhone: pick 10 photos of which 5 are in the trip (5 found, 5 added),
+  with a sky or foggy one among them; checking 50 photos takes under about 10 seconds.
 
 ## Dropped (with the reason, so they are not re-proposed)
 - **Uploads only on Wi-Fi**: browsers can't tell reliably on iPhone.
