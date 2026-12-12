@@ -1,6 +1,6 @@
 # Photos already in the trip
 
-Status: ready
+Status: shipped (0.23.0)
 Issue: https://github.com/waypoints-pwa/waypoints/issues/117
 Builds after: save-photos-to-phone
 
@@ -73,13 +73,13 @@ own photos are measured once and remembered while the app is open.
   eight flat test pictures of the screenshot script: 11 to 35 bits apart, but colours at least 30 apart.
 
 ## Context for implementers
-- `src/ui/components/Attachments.tsx:306` `AddAttachments`: `pick(kind, list)`, `add()`, the panel
+- `src/ui/components/Attachments.tsx:321` `AddAttachments`: `pick(kind, list)`, `add()`, the panel
   (`picked`, `progress`, `result`). `PhotoTile` (line 39) with a `select` prop renders a button tile with
   the ✓ check and `selected` outline: reuse it for the match tiles.
 - `src/ui/attachments.ts`: `isPhoto`, `useTripFiles`, `stateFinder`. `src/db/db.ts` `db.files`
   (`StoredFile`: `blob`, `thumb`).
 - `src/lib/files.ts`: `draw()` (the canvas pattern; not exported); `preparePhoto` must not change.
-- `src/index.css:489` `.photo-grid`.
+- `src/index.css:497` `.photo-grid`.
 - `e2e/fixtures.ts`: `test`, `expect`, `importDemoTrip`, `dismissNotices`. `scripts/guide/screenshots.ts:70-87`
   makes JPEG photos from a page screenshot.
 - `scripts/guide/screenshots.ts:121-152`: adds `photoFiles` (4 pictures) to the whole trip, then
@@ -230,3 +230,28 @@ own photos are measured once and remembered while the app is open.
 - Builds after `save-photos-to-phone`: both change `src/ui/components/Attachments.tsx`, `files.tsx` in
   both languages, the guide's Files section and the screenshots. Building them in turn avoids conflicts.
   Overlap scan: no other unshipped spec touches these.
+- As built:
+  - With no photos in the trip yet, nothing is measured. Within one check, a trip photo whose file isn't
+    on this phone, or doesn't decode, is tried once and then skipped; the next check tries it again.
+  - Cancel or a new pick drops a check still running, so its result never shows. A check that fails
+    counts as no matches.
+  - When one photo is added, the caption goes with it; the caption field still shows only when one file
+    is picked. With every picked photo already in the trip, the title reads "Add 0 photos" above the
+    tiles, with **Add** disabled, as specced. When some photos can't be added, "N were already in the
+    trip." comes after the problems.
+  - Only `flight.png`, `photos.png` and `select.png` (both languages) were taken again: they show the new
+    pictures. They have the build machine's fonts and emoji, like `select.png` from 0.22.0: take them
+    again where the others were made, for one look.
+  - Measured after the build, with the app's own code in Chromium: 16 real sample photos at phone size,
+    and their copies at 1600, 1280 and 800 px, are all found, 1 to 15 bits from their stored preview;
+    different photos are 57 bits apart or more. A picture made only of smooth gradients (fog, sky,
+    blur) can be 35 to 40 bits from its own preview, so it isn't found and is added again, as before
+    this feature. Tried, not built: count a bit as different only when the two gray differences are on
+    opposite sides of the margin and more than 2 apart. Same pictures are then 0 to 1 apart, smooth
+    ones included, but a burst shot is 8 to 9, so the limit would go from 16 to about 4. Parked in
+    `specs/BACKLOG.md`: take it up if the iPhone check misses such photos.
+  - Checked in the running app (Playwright, 36 checks): a smaller copy found and different photos, a
+    burst shot and a portrait version not; **Add** disabled while checking and when every photo is a
+    match; tapping a tile and tapping it again; the singular and plural lines and results; an activity's
+    page against the whole trip; Cancel during a slow check; a trip photo whose file isn't on the phone;
+    documents unchanged. Portuguese and dark mode fit 360 px.

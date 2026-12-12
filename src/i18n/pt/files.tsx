@@ -63,6 +63,12 @@ export const files: Messages['files'] = {
     photo: (n) => `Adicionar ${plural(n, 'foto', 'fotos')}`,
     document: (n) => `Adicionar ${plural(n, 'documento', 'documentos')}`,
   },
+  checkingPhotos: 'A ver quais já estão na viagem…',
+  alreadyIn: (n) =>
+    n === 1
+      ? '1 já está na viagem: não vai ser adicionada. Toca nela para a adicionares na mesma.'
+      : `${n} já estão na viagem: não vão ser adicionadas. Toca numa para a adicionares na mesma.`,
+  wereAlreadyIn: (n) => (n === 1 ? '1 já estava na viagem.' : `${n} já estavam na viagem.`),
   caption: 'Legenda',
   optional: 'Opcional',
   onlyOnThisPhone: 'Só neste telemóvel',

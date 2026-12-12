@@ -120,6 +120,8 @@ boarding pass, a receipt.
   anyone, and you can share it later.
 - Photos are made smaller when you add them, which also leaves out where they were taken. The originals
   stay in your phone's gallery.
+- With **📷 Add photos** you can pick a whole day (or more) in your gallery. Photos already in the trip are
+  found, even copies sent through a chat, and left out. Tap one to add it anyway.
 - Links and trip files can't carry photos or documents. They are shared only through a sync server
   (see [section 7](#7-sharing-with-your-group)).
 

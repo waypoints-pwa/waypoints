@@ -496,6 +496,7 @@ button.list-text { background: none; border: 0; padding: 0; font: inherit; color
 /* Photos and documents */
 .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 4px; }
 .photo-row { grid-template-columns: repeat(3, 1fr); }
+.match-grid { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); }
 .tile {
   position: relative;
   display: flex;

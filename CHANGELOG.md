@@ -9,6 +9,10 @@ Write for people who use the app, not for developers.
 Every entry is also in CHANGELOG.pt.md, in Portuguese, with the same heading (a test enforces it).
 -->
 
+## 0.23.0 — 2026-12-12
+
+When you add photos, the ones already in the trip are found and left out, even copies sent through a chat, so you can pick a whole day in your gallery. Tap one to add it anyway.
+
 ## 0.22.0 — 2026-12-11
 
 **📥 Save to phone** on the Files tab's Photos view, on See all pages and for selected photos (**📥 Save** in the select bar) saves photos to the phone's gallery through the share sheet, 20 at a time. Your own photos are left out unless you untick **Leave out the … I added**, and each photo keeps the date it was taken.

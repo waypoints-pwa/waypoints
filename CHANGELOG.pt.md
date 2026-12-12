@@ -8,6 +8,10 @@ o mesmo número de parágrafos, marcadores, **negritos** e `códigos`. Um teste 
 ficheiros correspondem. Escreve para quem usa a app, não para programadores.
 -->
 
+## 0.23.0 — 2026-12-12
+
+Ao adicionares fotos, as que já estão na viagem são encontradas e ficam de fora, mesmo as cópias enviadas por uma conversa, para poderes escolher um dia inteiro na galeria. Toca numa para a adicionares na mesma.
+
 ## 0.22.0 — 2026-12-11
 
 **📥 Guardar no telemóvel** na vista de Fotos do separador Ficheiros, nas páginas Ver todas e nas fotos selecionadas (**📥 Guardar** na barra de seleção) guarda as fotos na galeria do telemóvel através da folha de partilha, 20 de cada vez. As tuas fotos ficam de fora, a menos que desmarques **Deixar de fora as … que eu adicionei**, e cada foto mantém a data em que foi tirada.
