@@ -61,6 +61,10 @@ export const files = {
     photo: (n: number): string => `Add ${plural(n, 'photo')}`,
     document: (n: number): string => `Add ${plural(n, 'document')}`,
   },
+  checkingPhotos: 'Checking which are already in the trip…',
+  alreadyIn: (n: number): string =>
+    n === 1 ? "1 is already in the trip: it won't be added. Tap it to add it anyway." : `${n} are already in the trip: they won't be added. Tap one to add it anyway.`,
+  wereAlreadyIn: (n: number): string => (n === 1 ? '1 was already in the trip.' : `${n} were already in the trip.`),
   caption: 'Caption',
   optional: 'Optional',
   onlyOnThisPhone: 'Only on this phone',

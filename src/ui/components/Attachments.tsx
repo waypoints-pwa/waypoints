@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { m } from '../../i18n'
 import { addAttachments, deleteAttachments, type AttachedTo } from '../../db/attachments'
 import type { AttachableTable, Attachment, AttachmentKind, StoredFile } from '../../db/types'
 import { fold } from '../../domain/places'
 import { FileProblem, prepareDocument, preparePhoto } from '../../lib/files'
+import { alreadyInTrip } from '../../lib/photoPrints'
 import {
   attachableItems,
   byTimeTaken,
@@ -327,7 +328,13 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
   const [onlyHere, setOnlyHere] = useState(false)
   const [wholeBooking, setWholeBooking] = useState<boolean>()
   const [progress, setProgress] = useState<string>()
-  const [result, setResult] = useState<{ added: number; kind: AttachmentKind; problems: string[] }>()
+  const [result, setResult] = useState<{ added: number; kind: AttachmentKind; problems: string[]; skipped: number }>()
+  // For a picked set of photos: the trip photo each is already in (undefined while checking), and which of those are added anyway.
+  const [matches, setMatches] = useState<(Attachment | undefined)[]>()
+  const [ticked, setTicked] = useState<Set<number>>(new Set())
+  const checkRun = useRef(0)
+  const files = useTripFiles(t.trip.id)
+  const stateOf = stateFinder(t)
   // Whether it goes to the server is a question only where there's a server.
   const askPrivacy = Boolean(t.server || server)
   const limit = t.server ? server?.fileLimit : undefined
@@ -342,14 +349,38 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
     setOnlyHere(false)
     setWholeBooking(undefined)
     setResult(undefined)
+    setMatches(undefined)
+    setTicked(new Set())
+    const run = ++checkRun.current
+    if (kind === 'photo') {
+      const found = [...list]
+      alreadyInTrip(found, t.attachments.filter(isPhoto))
+        .catch(() => found.map(() => undefined))
+        .then((r) => {
+          if (run === checkRun.current) setMatches(r)
+        })
+    }
   }
+
+  const cancel = () => {
+    checkRun.current++
+    setPicked(undefined)
+    setMatches(undefined)
+    setTicked(new Set())
+  }
+
+  const checking = picked?.kind === 'photo' && !matches
+  const found = matches?.flatMap((a, i) => (a ? [{ a, i }] : [])) ?? []
+  const toAddIndexes = picked ? picked.files.flatMap((_, i) => (matches?.[i] && !ticked.has(i) ? [] : [i])) : []
 
   const add = async () => {
     if (!picked) return
     const problems: string[] = []
     let added = 0
-    for (const [i, file] of picked.files.entries()) {
-      setProgress(picked.files.length > 1 ? m.files.addingOf(i + 1, picked.files.length) : m.files.adding)
+    const skipped = picked.files.length - toAddIndexes.length
+    const toAdd = toAddIndexes.map((i) => picked.files[i])
+    for (const [i, file] of toAdd.entries()) {
+      setProgress(toAdd.length > 1 ? m.files.addingOf(i + 1, toAdd.length) : m.files.adding)
       try {
         const ready = picked.kind === 'photo' ? await preparePhoto(file) : await prepareDocument(file)
         if (limit && !onlyHere && ready.blob.size > limit) {
@@ -360,7 +391,7 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
           to: { ...parseTarget(target), wholeBooking: Boolean(booking) && whole },
           private: onlyHere,
           addedBy: t.me?.id,
-          caption: picked.files.length === 1 ? caption.trim() || undefined : undefined,
+          caption: toAdd.length === 1 ? caption.trim() || undefined : undefined,
         })
         added++
       } catch (err) {
@@ -369,7 +400,9 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
     }
     setProgress(undefined)
     setPicked(undefined)
-    setResult({ added, kind: picked.kind, problems })
+    setMatches(undefined)
+    setTicked(new Set())
+    setResult({ added, kind: picked.kind, problems, skipped })
   }
 
   return (
@@ -393,18 +426,45 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
           ))}
         </div>
       )}
-      {result && result.added > 0 && !result.problems.length && <Notice kind="ok">{m.files.added[result.kind](result.added)}</Notice>}
+      {result && result.added > 0 && !result.problems.length && (
+        <Notice kind="ok">{m.files.added[result.kind](result.added) + (result.skipped ? ' ' + m.files.wereAlreadyIn(result.skipped) : '')}</Notice>
+      )}
       {result && result.problems.length > 0 && (
         <Notice kind="error">
-          {[...(result.added ? [m.files.added[result.kind](result.added)] : []), ...result.problems].join(' ')}
+          {[...(result.added ? [m.files.added[result.kind](result.added)] : []), ...result.problems, ...(result.skipped ? [m.files.wereAlreadyIn(result.skipped)] : [])].join(' ')}
         </Notice>
       )}
       {picked && (
         <div className="add-panel stack">
           <strong>
-            {m.files.addSome[picked.kind](picked.files.length)}
+            {m.files.addSome[picked.kind](toAddIndexes.length)}
             {picked.files.length <= 3 && <span className="muted small"> · {picked.files.map((f) => f.name).join(', ')}</span>}
           </strong>
+          {checking && <p className="muted small">{m.files.checkingPhotos}</p>}
+          {found.length > 0 && (
+            <>
+              <p className="muted small">{m.files.alreadyIn(found.length)}</p>
+              <div className="photo-grid match-grid">
+                {found.map(({ a, i }) => (
+                  <PhotoTile
+                    key={i}
+                    a={a}
+                    file={files?.get(a.id)}
+                    state={stateOf(a, files?.get(a.id))}
+                    select={{
+                      on: ticked.has(i),
+                      toggle: () =>
+                        setTicked((prev) => {
+                          const next = new Set(prev)
+                          if (!next.delete(i)) next.add(i)
+                          return next
+                        }),
+                    }}
+                  />
+                ))}
+              </div>
+            </>
+          )}
           {choose && <BelongsToField value={target} onChange={setTarget} cities={picked.kind === 'photo'} />}
           <WholeBookingField target={target} booking={booking} kind={picked.kind} value={whole} onChange={setWholeBooking} />
           {picked.files.length === 1 && (
@@ -427,10 +487,10 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
             <p className="muted small">{progress}</p>
           ) : (
             <div className="form-actions">
-              <button type="button" className="btn btn-ghost" onClick={() => setPicked(undefined)}>
+              <button type="button" className="btn btn-ghost" onClick={cancel}>
                 {m.common.cancel}
               </button>
-              <button type="button" className="btn btn-primary" onClick={() => void add()}>
+              <button type="button" className="btn btn-primary" disabled={checking || toAddIndexes.length === 0} onClick={() => void add()}>
                 {m.common.add}
               </button>
             </div>
