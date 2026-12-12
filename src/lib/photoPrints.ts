@@ -46,26 +46,30 @@ export async function printOf(blob: Blob): Promise<PhotoPrint | undefined> {
 /** The trip photos' prints, by attachment id, measured once while the app is open. */
 const tripPrints = new Map<string, PhotoPrint>()
 
-async function tripPrint(photo: Attachment): Promise<PhotoPrint | undefined> {
+/** `missed` collects the photos with no usable file during one call, so that call doesn't try them again. */
+async function tripPrint(photo: Attachment, missed: Set<string>): Promise<PhotoPrint | undefined> {
   const known = tripPrints.get(photo.id)
   if (known) return known
+  if (missed.has(photo.id)) return undefined
   const stored = await db.files.get(photo.id)
   const source = stored?.thumb ?? stored?.blob
-  if (!source) return undefined // not on this phone (yet): tried again next time
-  const print = await printOf(source)
+  const print = source ? await printOf(source) : undefined
   if (print) tripPrints.set(photo.id, print)
+  else missed.add(photo.id) // not on this phone (yet), or not readable: tried again on the next call
   return print
 }
 
 /** For each picked file, in order, the first trip photo with the same picture, or undefined. */
 export async function alreadyInTrip(picked: File[], photos: Attachment[]): Promise<(Attachment | undefined)[]> {
+  if (photos.length === 0) return picked.map(() => undefined)
+  const missed = new Set<string>()
   const found: (Attachment | undefined)[] = []
   for (const file of picked) {
     const print = await printOf(file)
     let match: Attachment | undefined
     if (print) {
       for (const photo of photos) {
-        const other = await tripPrint(photo)
+        const other = await tripPrint(photo, missed)
         if (other && samePicture(print, other)) {
           match = photo
           break
