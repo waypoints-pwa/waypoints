@@ -67,13 +67,17 @@ const run = async (language: Language) => {
   })
   const page = await context.newPage()
 
-  // Four coloured pages with an emoji, as JPEG photos for the trip.
+  // Eight coloured pages with an emoji, as JPEG photos for the trip: none counts as the same picture as another.
   const photoFiles: string[] = []
   const scenes = [
     ['#ffd1dc', '🌸'],
     ['#c7e8f3', '🗼'],
     ['#d4edc9', '🍵'],
     ['#fde2b8', '⛩️'],
+    ['#d9c8f5', '✈️'],
+    ['#f5e17a', '🏮'],
+    ['#9fd8c4', '🎋'],
+    ['#f4a99b', '🎨'],
   ]
   const maker = await context.newPage()
   for (const [i, [colour, emoji]] of scenes.entries()) {
@@ -120,7 +124,7 @@ const run = async (language: Language) => {
 
   // The photos.
   await go(`/trips/${tripId}/photos`)
-  await page.locator('label', { hasText: t.addPhotos }).locator('input[type=file]').setInputFiles(photoFiles)
+  await page.locator('label', { hasText: t.addPhotos }).locator('input[type=file]').setInputFiles(photoFiles.slice(0, 4))
   await page.getByRole('button', { name: t.add, exact: true }).click()
   await page.getByText(t.added4Photos).waitFor()
 
@@ -135,7 +139,7 @@ const run = async (language: Language) => {
   const eTicket = join(tmp, f.eTicket)
   writeFileSync(eTicket, f.eTicketText)
   await go(`/trips/${tripId}/transport/${flightId}`)
-  await page.locator('label', { hasText: t.addPhotos }).locator('input[type=file]').setInputFiles(photoFiles[0])
+  await page.locator('label', { hasText: t.addPhotos }).locator('input[type=file]').setInputFiles(photoFiles[4])
   await page.getByRole('button', { name: t.add, exact: true }).click()
   await page.getByText(t.added1Photo).waitFor()
   await page.locator('label', { hasText: t.addDocuments }).locator('input[type=file]').setInputFiles(eTicket)
@@ -144,8 +148,8 @@ const run = async (language: Language) => {
 
   // Photos on two activities: Senso-ji gets two, teamLab one.
   for (const [activity, files] of [
-    [backup.activities[0], [photoFiles[1], photoFiles[2]]],
-    [backup.activities[1], [photoFiles[3]]],
+    [backup.activities[0], [photoFiles[5], photoFiles[6]]],
+    [backup.activities[1], [photoFiles[7]]],
   ] as const) {
     await go(`/trips/${tripId}/activities/${activity.id}`)
     await page.locator('label', { hasText: t.addPhotos }).locator('input[type=file]').setInputFiles([...files])
