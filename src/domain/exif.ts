@@ -69,6 +69,64 @@ function readTiff(view: DataView, tiff: number, end: number): string | undefined
   return text(exif.get(DATE_TIME_ORIGINAL)) ?? text(exif.get(DATE_TIME_DIGITIZED)) ?? text(ifd0.get(DATE_TIME))
 }
 
+/*
+ * The same JPEG with the date it was taken written in as an EXIF block (the file saved to the phone;
+ * the app's own copy never changes). Bytes that aren't a JPEG, a date that isn't "YYYY-MM-DDTHH:MM", and
+ * a JPEG that already has EXIF before its image come back unchanged.
+ */
+const TAKEN_AT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/
+const EXIF_HEADER = [0x45, 0x78, 0x69, 0x66, 0, 0] // "Exif\0\0"
+const EXIF_SEGMENT_BYTES = 138
+
+export function withTakenAt(jpeg: Uint8Array, takenAt: string): Uint8Array {
+  if (jpeg[0] !== 0xff || jpeg[1] !== 0xd8 || !TAKEN_AT.test(takenAt)) return jpeg
+  if (hasExifBeforeImage(jpeg)) return jpeg
+  // After the APP0 segment when the JFIF one comes first, else right after the start marker.
+  const at = jpeg[2] === 0xff && jpeg[3] === 0xe0 ? 4 + ((jpeg[4] << 8) | jpeg[5]) : 2
+  if (at > jpeg.length) return jpeg
+  const out = new Uint8Array(jpeg.length + EXIF_SEGMENT_BYTES)
+  out.set(jpeg.subarray(0, at), 0)
+  out.set(takenAtSegment(takenAt), at)
+  out.set(jpeg.subarray(at), at + EXIF_SEGMENT_BYTES)
+  return out
+}
+
+function hasExifBeforeImage(bytes: Uint8Array): boolean {
+  let offset = 2
+  while (offset + 4 <= bytes.length && bytes[offset] === 0xff && bytes[offset + 1] !== 0xda) {
+    if (bytes[offset + 1] === 0xe1 && EXIF_HEADER.every((b, i) => bytes[offset + 4 + i] === b)) return true
+    offset += 2 + ((bytes[offset + 2] << 8) | bytes[offset + 3])
+  }
+  return false
+}
+
+/** An APP1 segment: "Exif\0\0", then a big-endian TIFF block with the date in both date tags. */
+function takenAtSegment(takenAt: string): Uint8Array {
+  const segment = new Uint8Array(EXIF_SEGMENT_BYTES)
+  const view = new DataView(segment.buffer)
+  segment.set([0xff, 0xe1, 0x00, 0x88, ...EXIF_HEADER], 0)
+  const tiff = 10
+  const entry = (at: number, tag: number, count: number, value: number) => {
+    view.setUint16(tiff + at, tag)
+    view.setUint16(tiff + at + 2, 2) // ASCII
+    view.setUint32(tiff + at + 4, count)
+    view.setUint32(tiff + at + 8, value)
+  }
+  segment.set([0x4d, 0x4d, 0x00, 0x2a, 0x00, 0x00, 0x00, 0x08], tiff) // "MM", 42, IFD0 at 8
+  view.setUint16(tiff + 8, 2) // IFD0: DateTime, and the pointer to the Exif directory
+  entry(10, DATE_TIME, 20, 68)
+  view.setUint16(tiff + 22, EXIF_IFD)
+  view.setUint16(tiff + 24, 4)
+  view.setUint32(tiff + 26, 1)
+  view.setUint32(tiff + 30, 38)
+  view.setUint16(tiff + 38, 2) // Exif directory: DateTimeOriginal and DateTimeDigitized
+  entry(40, DATE_TIME_ORIGINAL, 20, 88)
+  entry(52, DATE_TIME_DIGITIZED, 20, 108)
+  const stamp = `${takenAt.slice(0, 4)}:${takenAt.slice(5, 7)}:${takenAt.slice(8, 10)} ${takenAt.slice(11)}:00`
+  for (const at of [68, 88, 108]) for (let i = 0; i < stamp.length; i++) segment[tiff + at + i] = stamp.charCodeAt(i)
+  return segment
+}
+
 /** "2027:03:11 21:04" → "2027-03-11T21:04"; blanks and zeros ("0000:00:00") → undefined. */
 function wallClock(s: string): string | undefined {
   const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}:\d{2})$/.exec(s)

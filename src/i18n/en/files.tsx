@@ -133,4 +133,25 @@ export const files = {
   },
   photoFileName: 'Photo.jpg',
   documentFileName: 'Document',
+  saveToPhone: '📥 Save to phone',
+  saveSelected: '📥 Save',
+  saveTitle: (n: number): string => `Save ${plural(n, 'photo')} to this phone`,
+  leaveOutMine: (n: number): string => (n === 1 ? 'Leave out the one I added' : `Leave out the ${n} I added`),
+  inYourGallery: "They're already in your gallery.",
+  allYours: 'All of them are yours: untick to save them.',
+  fromServerFirst: (n: number, size: string): string =>
+    n === 1
+      ? `1 of them is only on the server: it's downloaded first (${size}) and stays on this phone.`
+      : `${n} of them are only on the server: they're downloaded first (${size}) and stay on this phone.`,
+  saveContinue: 'Continue',
+  gettingReady: (from: number, to: number): string => (from === to ? `Getting photo ${from} ready…` : `Getting photos ${from}–${to} ready…`),
+  saveBatch: (n: number): string => `📥 Save ${plural(n, 'photo')}`,
+  part: (i: number, n: number): string => `Part ${i} of ${n}`,
+  shareHint: 'In the share sheet, pick Save Images (iPhone) or your gallery app.',
+  savedPhotos: (n: number): string => `Saved ${plural(n, 'photo')}.`,
+  couldntSave: (n: number): string =>
+    n === 1
+      ? "1 photo couldn't be saved: it isn't on this phone, and the server couldn't send it."
+      : `${n} photos couldn't be saved: they aren't on this phone, and the server couldn't send them.`,
+  shareFailed: "Couldn't open the share sheet. Try again.",
 }

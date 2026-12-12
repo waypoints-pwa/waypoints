@@ -10,6 +10,7 @@ import { createApp } from '../../server/src/app.ts'
 import { loadConfig, type Config } from '../../server/src/config.ts'
 import { Store } from '../../server/src/store.ts'
 import { emptyTables } from '../db/types.ts'
+import { exifTakenAt } from '../domain/exif.ts'
 import { buildReport, readReport, reportId } from '../domain/report.ts'
 import { reviewId } from '../domain/reviews.ts'
 import type { Credentials, SyncResponse, TripChanges } from '../domain/serverProtocol.ts'
@@ -66,6 +67,7 @@ describe('sync client ↔ server', async () => {
   const { createInvite, forgetServer, joinWithServerCode, leaveTrip, parseInvite } = await import('./account')
   const { addAttachments, deleteAttachment } = await import('../db/attachments')
   const { fetchFull, runFileSync } = await import('./files')
+  const { photoToSave } = await import('../lib/savePhotos')
 
   let ana: Credentials
   let anaCursor = 0
@@ -270,6 +272,22 @@ describe('sync client ↔ server', async () => {
     expect(await db.files.get(doc.id)).toBeUndefined()
     const left = await readdir(join(dir, 'trips', onServer))
     expect(left.filter((f) => f.startsWith('ana-'))).toEqual([])
+  })
+
+  it('gets a photo that\'s only on the server ready to save, with its date', async () => {
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9])
+    const now = new Date(Date.now() - 60_000).toISOString()
+    const photo = attachment({ id: 'ana-photo-02', tripId: onServer, size: bytes.length, sha256: sha256(bytes), createdAt: now, updatedAt: now })
+    const res = await anaSync([{ id: onServer, cursor: anaCursor, records: { attachments: [photo] } }])
+    anaCursor = res.trips.find((t) => t.id === onServer)!.cursor
+    await anaPost(photo.id, bytes)
+    await runSync()
+
+    const file = await photoToSave((await db.attachments.get(photo.id))!)
+    expect(file).toBeDefined()
+    expect(file!.name).toBe(photo.name)
+    expect(exifTakenAt(new Uint8Array(await file!.arrayBuffer()))).toBe(photo.takenAt)
+    expect(new Uint8Array(await (await db.files.get(photo.id))!.blob!.arrayBuffer())).toEqual(bytes)
   })
 
   it("passes on a link from Dee, who isn't on the server", async () => {

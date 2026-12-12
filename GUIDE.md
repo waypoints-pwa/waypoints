@@ -241,6 +241,11 @@ A photo can belong to one of the trip's cities: pick it under **Belongs to** whe
 
 To delete several, tap **Select**, tick them and tap **Delete**. **Select all** ticks everything shown.
 
+To keep photos on your phone, tap **📥 Save to phone** on the Photos view (all the trip's photos) or on a **See all** page
+(that page's photos), or tick some and tap **📥 Save**. They go to your gallery through the share sheet, 20 at a time.
+**Leave out the … I added** (ticked) skips your own photos, which are already in your gallery. Photos that are only on the
+server are downloaded first. Each keeps the date it was taken.
+
 <img src="docs/guide/documents.png" alt="The Files tab on Documents, with the whole trip's documents above those of a journey" width="300">
 
 <img src="docs/guide/photos.png" alt="The Files tab on Photos, under the Activities heading, with a section for each item: the Senso-ji visit with two photos and teamLab with one" width="300">

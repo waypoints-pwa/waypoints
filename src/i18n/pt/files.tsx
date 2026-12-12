@@ -135,4 +135,25 @@ export const files: Messages['files'] = {
   },
   photoFileName: 'Foto.jpg',
   documentFileName: 'Documento',
+  saveToPhone: '📥 Guardar no telemóvel',
+  saveSelected: '📥 Guardar',
+  saveTitle: (n) => `Guardar ${plural(n, 'foto', 'fotos')} neste telemóvel`,
+  leaveOutMine: (n) => (n === 1 ? 'Deixar de fora a que eu adicionei' : `Deixar de fora as ${n} que eu adicionei`),
+  inYourGallery: 'Já estão na tua galeria.',
+  allYours: 'São todas tuas: desmarca para as guardares.',
+  fromServerFirst: (n, size) =>
+    n === 1
+      ? `1 só está no servidor: é descarregada primeiro (${size}) e fica neste telemóvel.`
+      : `${n} só estão no servidor: são descarregadas primeiro (${size}) e ficam neste telemóvel.`,
+  saveContinue: 'Continuar',
+  gettingReady: (from, to) => (from === to ? `A preparar a foto ${from}…` : `A preparar as fotos ${from}–${to}…`),
+  saveBatch: (n) => `📥 Guardar ${plural(n, 'foto', 'fotos')}`,
+  part: (i, n) => `Parte ${i} de ${n}`,
+  shareHint: 'Na folha de partilha, escolhe Guardar imagens (iPhone) ou a app da galeria.',
+  savedPhotos: (n) => `${n === 1 ? 'Guardada' : 'Guardadas'} ${plural(n, 'foto', 'fotos')}.`,
+  couldntSave: (n) =>
+    n === 1
+      ? 'Não foi possível guardar 1 foto: não está neste telemóvel e o servidor não a conseguiu enviar.'
+      : `Não foi possível guardar ${n} fotos: não estão neste telemóvel e o servidor não as conseguiu enviar.`,
+  shareFailed: 'Não foi possível abrir a folha de partilha. Tenta de novo.',
 }

@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { fold } from '../../domain/places'
 import { m } from '../../i18n'
+import type { Attachment } from '../../db/types'
 import { cityOf, isPhoto, ownerFinder, sortDocuments, stateFinder, tripCityList, tripPhotos, useTripFiles } from '../attachments'
 import { Notice } from '../components/bits'
+import { SavePhotosSheet } from '../components/SavePhotos'
 import { AddAttachments, DocumentRow, PhotoTile, SelectBar, selectOf, useSelection } from '../components/Attachments'
 import { sectionFiles } from '../fileGroups'
 import { fmtBytes } from '../format'
@@ -18,6 +20,7 @@ export function PhotosPage() {
   const [params, setParams] = useSearchParams()
   const selection = useSelection()
   const [deleted, setDeleted] = useState<string>()
+  const [saving, setSaving] = useState<Attachment[]>()
   const view = params.get('view') === 'photos' ? 'photos' : 'documents'
   const docGroups = sectionFiles(sortDocuments(t.attachments.filter((a) => !isPhoto(a)), ownerOf), ownerOf)
   const cities = tripCityList(t)
@@ -31,6 +34,7 @@ export function PhotosPage() {
   const noun = view === 'documents' ? ('document' as const) : ('photo' as const)
   const switchView = (next: Record<string, string>) => {
     selection.stop()
+    setSaving(undefined)
     setDeleted(undefined)
     setParams(next, { replace: true })
   }
@@ -70,8 +74,13 @@ export function PhotosPage() {
         </button>
       </div>
 
-      {shown.length > 0 && !selection.active && (
+      {shown.length > 0 && !selection.active && !saving && (
         <div className="actions">
+          {view === 'photos' && tripPhotos(t).length > 0 && (
+            <button type="button" className="btn btn-small" onClick={() => setSaving(tripPhotos(t))}>
+              {m.files.saveToPhone}
+            </button>
+          )}
           <button
             type="button"
             className="btn btn-small"
@@ -155,7 +164,8 @@ export function PhotosPage() {
         </section>
       )}
 
-      {selection.active && <SelectBar shown={shown} noun={noun} selection={selection} onDeleted={(n) => setDeleted(m.files.deletedNotice[noun](n))} />}
+      {selection.active && <SelectBar shown={shown} noun={noun} selection={selection} onDeleted={(n) => setDeleted(m.files.deletedNotice[noun](n))} onSave={view === 'photos' ? setSaving : undefined} />}
+      {saving && <SavePhotosSheet photos={saving} onClose={() => setSaving(undefined)} />}
 
       {used > 0 && <p className="muted small">{m.files.takeSpace(fmtBytes(used))}</p>}
     </>

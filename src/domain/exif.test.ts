@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exifTakenAt } from './exif'
+import { exifTakenAt, withTakenAt } from './exif'
 
 /** The start of a JPEG with EXIF dates: DateTime in the first directory, DateTimeOriginal in the EXIF one. */
 function jpeg(dates: { original?: string; plain?: string }, { little = false, jfif = false } = {}): Uint8Array {
@@ -54,5 +54,35 @@ describe('when a photo was taken', () => {
     expect(exifTakenAt(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))).toBeUndefined() // a PNG
     expect(exifTakenAt(jpeg({ original: '2027:03:11 21:04:33' }).slice(0, 60))).toBeUndefined() // cut short
     expect(exifTakenAt(new Uint8Array())).toBeUndefined()
+  })
+})
+
+describe('writing when a photo was taken into its copy', () => {
+  const plain = new Uint8Array([0xff, 0xd8, 0xff, 0xd9])
+  const jfif = new Uint8Array([
+    0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xda, 0, 2,
+  ])
+  /** The bytes with `count` bytes removed at `at`. */
+  const without = (bytes: Uint8Array, at: number, count: number) =>
+    new Uint8Array([...bytes.slice(0, at), ...bytes.slice(at + count)])
+
+  it('adds the date the camera wrote, leaving the rest of the file as it was', () => {
+    for (const [input, at] of [
+      [plain, 2],
+      [jfif, 20],
+    ] as const) {
+      const out = withTakenAt(input, '2027-03-11T21:04')
+      expect(exifTakenAt(out)).toBe('2027-03-11T21:04')
+      expect(out.length).toBe(input.length + 138)
+      expect(out.slice(at, at + 4)).toEqual(new Uint8Array([0xff, 0xe1, 0x00, 0x88]))
+      expect(without(out, at, 138)).toEqual(input)
+    }
+  })
+
+  it('leaves what is not a JPEG, a JPEG with EXIF and a bad date unchanged', () => {
+    expect(withTakenAt(new Uint8Array([1, 2, 3]), '2027-03-11T21:04')).toEqual(new Uint8Array([1, 2, 3]))
+    const withExif = jpeg({ original: '2027:03:11 21:04:00' })
+    expect(withTakenAt(withExif, '2027-03-11T21:04')).toEqual(withExif)
+    expect(withTakenAt(plain, 'nope')).toEqual(plain)
   })
 })
