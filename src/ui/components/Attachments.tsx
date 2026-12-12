@@ -353,9 +353,9 @@ export function AddAttachments({ to, choose = false }: { to?: AttachedTo; choose
     setTicked(new Set())
     const run = ++checkRun.current
     if (kind === 'photo') {
-      const found = [...list]
-      alreadyInTrip(found, t.attachments.filter(isPhoto))
-        .catch(() => found.map(() => undefined))
+      const photos = [...list]
+      alreadyInTrip(photos, t.attachments.filter(isPhoto))
+        .catch(() => photos.map(() => undefined))
         .then((r) => {
           if (run === checkRun.current) setMatches(r)
         })
