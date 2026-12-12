@@ -11,7 +11,6 @@ test('leaves out photos already in the trip, unless tapped', async ({ page }) =>
     ['a-small.jpg', 300, 225, '#ffd1dc', '🌸', 90, 50],
     ['b.jpg', 600, 450, '#c7e8f3', '🗼', 180, 80],
   ] as const
-  const maker = await page.context().newPage()
   const [a, aSmall, b] = await Promise.all(
     scenes.map(async ([name, width, height, colour, emoji, size, quality]) => {
       const file = join(tmp, name)
@@ -23,7 +22,6 @@ test('leaves out photos already in the trip, unless tapped', async ({ page }) =>
       return file
     }),
   )
-  await maker.close()
 
   const backup = await importDemoTrip(page)
   const id = backup.trips[0].id
