@@ -49,8 +49,11 @@ describe('photoPrint', () => {
 
   it('gives the rounded average colour', () => {
     expect(print(() => [10, 20, 30]).colour).toEqual([10, 20, 30])
-    // 8 of the 17 columns are 255 red: 8 × 16 × 255 / 272 = 120.0 exactly, and 0.5 rounds up.
-    expect(print((x) => [x % 2 === 0 ? 0 : 255, 0, 0]).colour[0]).toBe(120)  })
+    // One of the 272 pixels is red 255: 255 / 272 ≈ 0.94, which rounds up to 1.
+    expect(print((x, y) => (x === 0 && y === 0 ? [255, 0, 0] : [0, 0, 0])).colour[0]).toBe(1)
+    // One of the 272 pixels is red 100: 100 / 272 ≈ 0.37, which rounds down to 0.
+    expect(print((x, y) => (x === 0 && y === 0 ? [100, 0, 0] : [0, 0, 0])).colour[0]).toBe(0)
+  })
 
   it('keeps the picture size', () => {
     const p = print(() => [1, 2, 3], 4032, 3024)
